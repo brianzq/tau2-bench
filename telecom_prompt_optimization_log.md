@@ -32,3 +32,17 @@
 
 - Add explicit “do not transfer early after account-side fixes” guidance for MMS/mobile-data cases; complete the standard MMS checklist first if MMS still fails.
 - Make the missing-permission action explicit with the exact tool call (`grant_app_permission`) after `check_app_permissions()` reveals a missing permission.
+
+### Iteration 2 subset result (`3` tasks, `k=1`, serial rerun)
+
+- Result: `0/3` passed (no net improvement)
+- What improved anyway:
+  - one previously failing task now correctly performed `grant_app_permission("sms")`, but still failed the final environment assertion
+  - one previously broad failure now completed nearly all expected actions and only missed the phone-side roaming toggle
+- Remaining prompt gap:
+  - when `check_app_permissions()` clearly omits `sms`, the agent can still ask the user to find a manual UI toggle instead of using `grant_app_permission(...)`
+
+### Prompt changes planned for Iteration 3
+
+- Clarify that missing permissions should be inferred directly from the `check_app_permissions()` output (absence means missing) and fixed via `grant_app_permission(...)`, even if the user does not see the setting in their UI.
+- Strengthen MMS abroad flow to resolve phone Data Roaming early (before APN/permissions) whenever travel is known.
