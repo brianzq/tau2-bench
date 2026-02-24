@@ -46,3 +46,14 @@
 
 - Clarify that missing permissions should be inferred directly from the `check_app_permissions()` output (absence means missing) and fixed via `grant_app_permission(...)`, even if the user does not see the setting in their UI.
 - Strengthen MMS abroad flow to resolve phone Data Roaming early (before APN/permissions) whenever travel is known.
+
+### Iteration 3 subset result (`3` tasks, `k=1`, serial rerun)
+
+- Result: `2/3` passed (improved from `0/3`)
+- Remaining failure pattern (`1` task):
+  - hard-persona MMS case where `check_app_permissions()` shows `storage, phone` (no `sms`), but the agent still transfers instead of instructing the `grant_app_permission(..., "sms")` tool action.
+
+### Prompt changes planned for Iteration 4
+
+- Add a generic tool-first troubleshooting rule: when a supported fix tool exists and diagnostics already identify the missing/incorrect state, guide the user to perform that tool action directly before escalating.
+- Clarify in MMS permissions guidance that `phone` permission does not substitute for `sms`.
