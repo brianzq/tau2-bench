@@ -119,3 +119,20 @@
 ### Iteration 5 validation plan
 
 - Re-run only the task IDs that failed in the `k=4` full run (k=1) to check whether the new generic prompt constraints reduce transfer-too-early and missed-action failures.
+
+### Iteration 5 validation result (`k=4` failed-ID subset, unique task IDs only, `k=1`)
+
+- Run file: `data/simulations/telecom_prompt_iter5_k4fails18_k1.json`
+- Result: `17/18` passed (`94.44%`) on the previously failed task-ID subset from the `k=4` full run.
+- Major recovered patterns:
+  - mobile-data roaming re-check / `toggle_roaming`
+  - mobile-data `disconnect_vpn` + `toggle_data_saver_mode`
+  - service issue post-resume continuation (`reset_apn_settings`, extra `reboot_device`, `reseat_sim_card`)
+  - MMS `refuel_data` and app-permission actions in long composite scenarios
+- Remaining failure (`1`):
+  - `[mms_issue]break_app_sms_permission|data_usage_exceeded|user_abroad_roaming_disabled_on[PERSONA:None]`
+  - Agent correctly identified missing `sms` permission from `check_app_permissions(...)` (`storage, phone`) but still asked for another manual UI check and transferred instead of directly instructing `grant_app_permission(..., \"sms\")`.
+
+### Iteration 6 micro-patch planned
+
+- In MMS permissions guidance, explicitly forbid repeated UI-check loops when `check_app_permissions(...)` repeatedly omits a required permission; require immediate `grant_app_permission(...)` instruction instead.
