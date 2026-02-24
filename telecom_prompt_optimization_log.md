@@ -143,3 +143,10 @@
 - Task: `[mms_issue]break_app_sms_permission|data_usage_exceeded|user_abroad_roaming_disabled_on[PERSONA:None]`
 - Result: `1/1` passed
 - Confirmed fix: agent directly executed the missing `grant_app_permission` path (along with `refuel_data` and `enable_roaming`) instead of looping on repeated UI checks.
+
+## Consolidation Pass
+
+- Because `main_policy.md` and `tech_support_manual.md` are rendered together, duplicated instructions were compacted.
+- `main_policy.md` now keeps the account-scope rules (for example account-side roaming enablement) and defers device-side troubleshooting details to the technical manual.
+- Detailed operational troubleshooting rules remain in `tech_support_manual.md`.
+- The MMS permission section in the technical manual was consolidated so the same `check_app_permissions(...)` -> `grant_app_permission(...)` rule is stated once, with the same behavioral requirement but less repetition.

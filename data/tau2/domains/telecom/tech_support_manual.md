@@ -225,12 +225,8 @@ If `check_wifi_calling_status()` shows "Wi-Fi Calling is ON", guide the user to 
 
 ### Messaging App Lacks Necessary Permissions
 The messaging app needs specific permissions to handle media and send messages.
-Use `check_app_permissions(app_name="messaging")` to see which permissions are currently granted.
-If either `storage` or `sms` is missing, guide the user to use `grant_app_permission(app_name="messaging", permission="<missing_permission>")` for the missing permission(s), then test MMS again.
-If both are missing, guide the user to use `grant_app_permission(app_name="messaging", permission="storage")` and `grant_app_permission(app_name="messaging", permission="sms")`, then test MMS again.
-Treat the output of `check_app_permissions(app_name="messaging")` as authoritative for what is granted. If `sms` is not listed, it is missing; if `storage` is not listed, it is missing.
-If the user says they do not see the permission in the phone UI, but `check_app_permissions(...)` shows it is missing, still guide them to use the corresponding `grant_app_permission(...)` tool action and then re-test MMS.
-`phone` permission does not replace `sms` permission for MMS troubleshooting.
-After `check_app_permissions(...)`, do not ask the user to manually interpret/locate permissions before the next step; directly instruct the exact `grant_app_permission(...)` call(s) for each missing permission shown by the tool.
-If repeated `check_app_permissions(...)` calls continue to omit `sms` or `storage`, do not loop on another manual UI check; instruct the corresponding `grant_app_permission(...)` tool action immediately and then re-test MMS.
+Use `check_app_permissions(app_name="messaging")` to see which permissions are currently granted, and treat that tool output as authoritative.
+If `sms` is not listed, it is missing; if `storage` is not listed, it is missing. `phone` permission does not replace `sms`.
+Immediately instruct `grant_app_permission(app_name="messaging", permission="<missing_permission>")` for each permission the tool shows as missing (one or both), then test MMS again.
+If the user says the phone UI does not show that permission, or repeated checks still omit it, do not loop on manual UI checks; still instruct the corresponding `grant_app_permission(...)` tool action and re-test MMS.
 Do not transfer while a required messaging permission is still missing and can still be granted with `grant_app_permission(...)`.
