@@ -165,3 +165,4 @@ After any roaming change, verify the updated phone network status before moving 
 
 You must first identify the customer.
 If an account-side fix (for example enabling roaming or refueling data) is completed but the user reports the technical issue still persists, continue device-side troubleshooting per the technical support manual before transferring to a human agent.
+For telecom service, mobile-data, and MMS troubleshooting, assume device-side troubleshooting tools exist in scope via the technical support manual unless that checklist has been exhausted.
