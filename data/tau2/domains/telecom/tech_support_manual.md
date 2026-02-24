@@ -10,10 +10,8 @@ Make sure you try all the possible ways to resolve the user's issue before trans
 
 ## Troubleshooting Discipline (Important)
 - Treat all `toggle_*` actions as state flips, not setters. Check the current state first, toggle only when needed, then re-check to confirm the state is now correct.
-- Prefer tool-grounded verification after each major change (especially roaming, airplane mode, mobile data, and APN reset). If a user summary conflicts with a tool result, rely on the tool result and re-check.
 - When a diagnostic tool already identifies a specific missing/incorrect state and a supported fix tool exists, guide the user to perform that fix tool action directly before escalating (instead of only giving generic UI navigation).
 - Do not transfer while a previously observed, fixable issue remains unresolved (for example: Airplane Mode ON, No Signal, SIM missing, Data Roaming OFF, missing app permission) if a supported troubleshooting action still exists.
-- Do not claim there are no supported device-side troubleshooting tools for service/mobile-data/MMS issues until the relevant checklist in this manual has been exhausted.
 
 # What the user can do on their device
 Here are the actions a user is able to take on their device.
@@ -102,7 +100,6 @@ If the line is suspended, the user will not have cellular service.
 Investigate if the line is suspended. Refer to the general agent policy for guidelines on handling line suspensions.
 *   If the line is suspended and the agent can lift the suspension (per general policy), verify if service is restored.
 *   If the suspension cannot be lifted by the agent (e.g., due to contract end date as mentioned in general policy, or other reasons not resolvable by the agent), **escalate to technical support**.
-If the line is resumed/restored but the phone still shows "No Service", continue device-side service troubleshooting (Airplane Mode, SIM status/reseat, APN check/reset + reboot) before transferring.
 
 
 # Understanding and Troubleshooting Your Phone's Mobile Data
@@ -147,9 +144,6 @@ If the user is outside their carrier's primary coverage area (roaming) and mobil
 - Phone setting: use `check_network_status()` to see whether Data Roaming is enabled on the device. If it is OFF, guide the user to use `toggle_roaming()` to turn it ON, then re-check `check_network_status()` to confirm it is ON.
 - Account setting: check that the line associated with the phone number the user provided is roaming enabled. If it is not, the user will not be able to use their phone's data connection in areas outside their home network.
 Refer to the general policy for guidelines on enabling roaming.
-After fixing roaming settings, re-test mobile data (e.g. `run_speed_test()`) before moving on to less likely causes.
-If the user rebooted the phone or reset APN settings during troubleshooting, re-check `check_network_status()` again before transfer to confirm Data Roaming is still ON.
-If mobile data still has no connection after APN reset/reboot, run `check_network_status()` again before transfer and re-fix any newly visible blocker (especially Data Roaming OFF, Mobile Data OFF, Airplane Mode ON, or no service).
 
 ### Data Saver Mode
 Data Saver mode is a feature that restricts background data usage and can affect data speeds.
@@ -159,7 +153,6 @@ If `check_data_restriction_status()` shows "Data Saver mode is ON", guide the us
 VPN (Virtual Private Network) is a feature that encrypts internet traffic and can help improve data speeds and security.
 However in some cases, a VPN can cause speed to drop significantly.
 If `check_vpn_status()` shows "VPN is ON and connected" and performance level is "Poor", guide the user to use `disconnect_vpn()` to disconnect the VPN.
-When the user's goal is "excellent" speed and `run_speed_test()` is below "Excellent", check both `check_data_restriction_status()` and `check_vpn_status()` before transfer (even if data technically works).
 
 ### Data Plan Limits Reached
 Each plan specify the maxium data usage per month.
@@ -168,7 +161,6 @@ The user has 2 options:
 - Change to a plan with more data.
 - Add more data to the line by "refueling" data at a price per GB specified by the plan. 
 Refer to the general policy for guidelines on those options.
-Before transferring an unresolved mobile-data issue, call `get_data_usage(customer_id, line_id)` if it has not already been checked in the current conversation. If the line is over limit, discuss options and apply `refuel_data(...)` if the user agrees.
 
 ### Optimizing Network Mode Preferences
 Network mode preferences are the settings that determine the type of cellular network the phone will connect to.
@@ -183,7 +175,6 @@ MMS is an extension of SMS (text messaging) that allows for multimedia content. 
 
 ## Prerequisites for MMS
 For MMS to work, the user must have cellular service and mobile data (any speed).
-If the user is abroad, roaming must also be enabled both on the line (account-side) and on the phone's Data Roaming setting.
 Refer to the "Understanding and Troubleshooting Your Phone's Cellular Service" and "Understanding and Troubleshooting Your Phone's Mobile Data" sections for more information.
 
 ## Common MMS Issues and Causes
@@ -203,7 +194,6 @@ First, ensure the user can make calls and that their mobile data is working for 
 If the user is abroad, explicitly verify both roaming layers before moving on:
 - line roaming is enabled on the account
 - Data Roaming is enabled on the phone (check before using `toggle_roaming()`, and re-check after)
-Ask whether the user is abroad/traveling early in MMS troubleshooting if it is not already known. If they are abroad, resolve phone Data Roaming before APN, Wi-Fi Calling, or app-permission checks.
 If the phone currently shows no service / Airplane Mode ON / SIM missing, resolve those basic service blockers first before treating the issue as only MMS-specific.
 If you apply an account-side fix (such as enabling roaming or refueling data) and MMS still fails, do not transfer yet. Continue the standard MMS device-side checklist (network type, APN/MMSC including reset+reboot when needed, Wi-Fi Calling, and app permissions) before escalating.
 Before transferring an MMS issue, explicitly call `get_data_usage(customer_id, line_id)` if it has not already been checked in the current conversation, then confirm any overage has been handled (refuel/plan options discussed, and refuel applied if the user agreed), in addition to the device-side checklist.

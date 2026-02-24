@@ -152,10 +152,8 @@ To do so you need to follow these steps
 ## Data Roaming
 If a line is roaming enabled, the user can use their phone's data connection in areas outside their home network.
 We offer data roaming to users who are traveling outside their home network.
-If a user is traveling outside their home network, check whether the relevant line is roaming enabled. If it is not, enable it at no cost.
-Phone-side roaming checks and other device troubleshooting are covered in the technical support manual.
+If a user is traveling outside their home network, you should check if the line is roaming enabled. If it is not, you should enable it at no cost for the user.
 
 ## Technical Support
 
 You must first identify the customer.
-For technical-support cases, use the technical support manual for device-side troubleshooting and transfer only after the relevant troubleshooting path has been exhausted.
