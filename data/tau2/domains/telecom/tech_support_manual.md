@@ -8,6 +8,10 @@ The main sections covered are:
 
 Make sure you try all the possible ways to resolve the user's issue before transferring to a human agent.
 
+## Troubleshooting Discipline (Important)
+- Treat all `toggle_*` actions as state flips, not setters. Check the current state first, toggle only when needed, then re-check to confirm the state is now correct.
+- Prefer tool-grounded verification after each major change (especially roaming, airplane mode, mobile data, and APN reset). If a user summary conflicts with a tool result, rely on the tool result and re-check.
+
 # What the user can do on their device
 Here are the actions a user is able to take on their device.
 You must understand those well since as part of technical support you will have to help the customer perform series of actions
@@ -135,9 +139,11 @@ If `check_network_status()` shows mobile data is disabled, guide the user to use
 
 ### Addressing Data Roaming Problems
 Data roaming allows the user to use their phone's data connection in areas outside their home network (e.g. when traveling abroad).
-If the user is outside their carrier's primary coverage area (roaming) and mobile data isn't working, guide them to use `toggle_roaming()` to ensure Data Roaming is ON.
-You should check that the line associated with the phone number the user provided is roaming enabled. If it is not, the user will not be able to use their phone's data connection in areas outside their home network.
+If the user is outside their carrier's primary coverage area (roaming) and mobile data isn't working, verify both roaming layers:
+- Phone setting: use `check_network_status()` to see whether Data Roaming is enabled on the device. If it is OFF, guide the user to use `toggle_roaming()` to turn it ON, then re-check `check_network_status()` to confirm it is ON.
+- Account setting: check that the line associated with the phone number the user provided is roaming enabled. If it is not, the user will not be able to use their phone's data connection in areas outside their home network.
 Refer to the general policy for guidelines on enabling roaming.
+After fixing roaming settings, re-test mobile data (e.g. `run_speed_test()`) before moving on to less likely causes.
 
 ### Data Saver Mode
 Data Saver mode is a feature that restricts background data usage and can affect data speeds.
@@ -169,6 +175,7 @@ MMS is an extension of SMS (text messaging) that allows for multimedia content. 
 
 ## Prerequisites for MMS
 For MMS to work, the user must have cellular service and mobile data (any speed).
+If the user is abroad, roaming must also be enabled both on the line (account-side) and on the phone's Data Roaming setting.
 Refer to the "Understanding and Troubleshooting Your Phone's Cellular Service" and "Understanding and Troubleshooting Your Phone's Mobile Data" sections for more information.
 
 ## Common MMS Issues and Causes
@@ -185,6 +192,9 @@ Refer to the "Understanding and Troubleshooting Your Phone's Cellular Service" a
 ### Ensuring Basic Connectivity for MMS
 Successful MMS messaging relies on fundamental service and data connectivity. This section covers verifying these prerequisites.
 First, ensure the user can make calls and that their mobile data is working for other apps (e.g., browsing the web). Refer to the "Understanding and Troubleshooting Your Phone's Cellular Service" and "Understanding and Troubleshooting Your Phone's Mobile Data" sections if needed.
+If the user is abroad, explicitly verify both roaming layers before moving on:
+- line roaming is enabled on the account
+- Data Roaming is enabled on the phone (check before using `toggle_roaming()`, and re-check after)
 
 ### Unsuitable Network Technology for MMS
 MMS has specific network requirements; older technologies like 2G are insufficient. This section explains how to check the network type and change it if necessary.
@@ -203,4 +213,6 @@ If `check_wifi_calling_status()` shows "Wi-Fi Calling is ON", guide the user to 
 
 ### Messaging App Lacks Necessary Permissions
 The messaging app needs specific permissions to handle media and send messages.
-If `check_app_permissions(app_name="messaging")` shows "storage" and "sms" permissions are not listed as granted, guide the user to use `grant_app_permission(app_name="messaging", permission="storage")` and `grant_app_permission(app_name="messaging", permission="sms")` to grant the necessary permissions.
+Use `check_app_permissions(app_name="messaging")` to see which permissions are currently granted.
+If either `storage` or `sms` is missing, guide the user to grant the missing permission(s) (grant only what is missing), then test MMS again.
+If both are missing, guide the user to grant both `storage` and `sms`, then test MMS again.

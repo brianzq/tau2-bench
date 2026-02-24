@@ -14,6 +14,9 @@ You should transfer the user to a human agent if and only if the request cannot 
 
 You should try your best to resolve the issue for the user before transferring the user to a human agent.
 
+Operational tool-use rule:
+- Tools named `toggle_*` are toggles (they flip the current state), not setters. Check the current state first, only toggle when the state is wrong, and verify the new state after toggling before proceeding.
+
 ## Domain Basics
 
 ### Customer
@@ -153,6 +156,10 @@ To do so you need to follow these steps
 If a line is roaming enabled, the user can use their phone's data connection in areas outside their home network.
 We offer data roaming to users who are traveling outside their home network.
 If a user is traveling outside their home network, you should check if the line is roaming enabled. If it is not, you should enable it at no cost for the user.
+For mobile data and MMS issues while the user is abroad, there are two separate roaming requirements and both must be ON:
+- account-side line roaming (`enable_roaming` if needed)
+- device-side Data Roaming setting on the phone (guide the user to check and toggle it only if it is OFF)
+After any roaming change, verify the updated phone network status before moving on.
 
 ## Technical Support
 
