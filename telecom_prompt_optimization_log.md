@@ -136,3 +136,10 @@
 ### Iteration 6 micro-patch planned
 
 - In MMS permissions guidance, explicitly forbid repeated UI-check loops when `check_app_permissions(...)` repeatedly omits a required permission; require immediate `grant_app_permission(...)` instruction instead.
+
+### Iteration 6 validation result (`1` task, `k=1`)
+
+- Run file: `data/simulations/telecom_prompt_iter6_single_k1.json`
+- Task: `[mms_issue]break_app_sms_permission|data_usage_exceeded|user_abroad_roaming_disabled_on[PERSONA:None]`
+- Result: `1/1` passed
+- Confirmed fix: agent directly executed the missing `grant_app_permission` path (along with `refuel_data` and `enable_roaming`) instead of looping on repeated UI checks.
