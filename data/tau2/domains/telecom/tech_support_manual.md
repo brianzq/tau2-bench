@@ -195,6 +195,7 @@ First, ensure the user can make calls and that their mobile data is working for 
 If the user is abroad, explicitly verify both roaming layers before moving on:
 - line roaming is enabled on the account
 - Data Roaming is enabled on the phone (check before using `toggle_roaming()`, and re-check after)
+If you apply an account-side fix (such as enabling roaming or refueling data) and MMS still fails, do not transfer yet. Continue the standard MMS device-side checklist (network type, APN/MMSC including reset+reboot when needed, Wi-Fi Calling, and app permissions) before escalating.
 
 ### Unsuitable Network Technology for MMS
 MMS has specific network requirements; older technologies like 2G are insufficient. This section explains how to check the network type and change it if necessary.
@@ -214,5 +215,6 @@ If `check_wifi_calling_status()` shows "Wi-Fi Calling is ON", guide the user to 
 ### Messaging App Lacks Necessary Permissions
 The messaging app needs specific permissions to handle media and send messages.
 Use `check_app_permissions(app_name="messaging")` to see which permissions are currently granted.
-If either `storage` or `sms` is missing, guide the user to grant the missing permission(s) (grant only what is missing), then test MMS again.
-If both are missing, guide the user to grant both `storage` and `sms`, then test MMS again.
+If either `storage` or `sms` is missing, guide the user to use `grant_app_permission(app_name="messaging", permission="<missing_permission>")` for the missing permission(s), then test MMS again.
+If both are missing, guide the user to use `grant_app_permission(app_name="messaging", permission="storage")` and `grant_app_permission(app_name="messaging", permission="sms")`, then test MMS again.
+Do not transfer while a required messaging permission is still missing and can still be granted with `grant_app_permission(...)`.

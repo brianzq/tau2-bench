@@ -21,3 +21,14 @@
 - Strengthen roaming guidance: for users abroad with mobile data/MMS issues, verify both line roaming (account) and phone Data Roaming setting.
 - Clarify MMS app-permissions troubleshooting: grant whichever of `storage` / `sms` is missing (not only when both are missing).
 
+### Iteration 1 subset result (`17` previously failed tasks, `k=1`, serial rerun)
+
+- Result: `14/17` passed (improved from `0/17`)
+- Remaining failures (`3`) were all MMS:
+  - `break_app_sms_permission` variants where the agent observed missing SMS permission but did not use the permission-grant tool before transfer
+  - one mixed MMS+data-overage case where the agent refueled data, saw MMS still failing, and transferred too early without completing the standard MMS device-side checklist
+
+### Prompt changes planned for Iteration 2
+
+- Add explicit “do not transfer early after account-side fixes” guidance for MMS/mobile-data cases; complete the standard MMS checklist first if MMS still fails.
+- Make the missing-permission action explicit with the exact tool call (`grant_app_permission`) after `check_app_permissions()` reveals a missing permission.
