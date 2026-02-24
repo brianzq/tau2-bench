@@ -191,12 +191,6 @@ Refer to the "Understanding and Troubleshooting Your Phone's Cellular Service" a
 ### Ensuring Basic Connectivity for MMS
 Successful MMS messaging relies on fundamental service and data connectivity. This section covers verifying these prerequisites.
 First, ensure the user can make calls and that their mobile data is working for other apps (e.g., browsing the web). Refer to the "Understanding and Troubleshooting Your Phone's Cellular Service" and "Understanding and Troubleshooting Your Phone's Mobile Data" sections if needed.
-If the user is abroad, explicitly verify both roaming layers before moving on:
-- line roaming is enabled on the account
-- Data Roaming is enabled on the phone (check before using `toggle_roaming()`, and re-check after)
-If the phone currently shows no service / Airplane Mode ON / SIM missing, resolve those basic service blockers first before treating the issue as only MMS-specific.
-If you apply an account-side fix (such as enabling roaming or refueling data) and MMS still fails, do not transfer yet. Continue the standard MMS device-side checklist (network type, APN/MMSC including reset+reboot when needed, Wi-Fi Calling, and app permissions) before escalating.
-Before transferring an MMS issue, explicitly call `get_data_usage(customer_id, line_id)` if it has not already been checked in the current conversation, then confirm any overage has been handled (refuel/plan options discussed, and refuel applied if the user agreed), in addition to the device-side checklist.
 
 ### Unsuitable Network Technology for MMS
 MMS has specific network requirements; older technologies like 2G are insufficient. This section explains how to check the network type and change it if necessary.
