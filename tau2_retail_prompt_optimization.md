@@ -99,4 +99,12 @@ Improve the retail domain success rate for `openai/gpt-5.4-0219-1020-1p-int-ev3`
 ### Iteration 8
 
 - Prompt change: if the user wants one item to match another item they already ordered, prefer that exact referenced variant; execute multiple supported actions in the order the user requested; allow an explicitly requested different existing payment method for item changes; do not block an item change solely because of a manual gift-card balance check; and infer a stored address directly from the referenced order when the user says the correct address is already in their order history.
-- Status: prompt edited, pending commit and rerun on the remaining 4-task subset
+- Commit: `79c3d31` (`Handle exact item references and action ordering`)
+- Rerun file: `data/simulations/retail_prompt_opt_iter8_failed4_k1_xhigh.json`
+- Rerun result on the 4-task subset: `2/4` passed
+- Remaining failed task IDs: `79,109`
+
+### Iteration 9
+
+- Prompt change: if an exact referenced item variant is unavailable, choose the closest available match to the referenced item rather than the current item; and when the user says the correct address is the one tied to a specific product or order in their history, directly use the address from the order containing that referenced product.
+- Status: prompt edited, pending commit and rerun on the remaining 2-task subset
