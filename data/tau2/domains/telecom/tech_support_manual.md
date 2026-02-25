@@ -139,6 +139,7 @@ If `check_network_status()` shows mobile data is disabled, guide the user to use
 Data roaming allows the user to use their phone's data connection in areas outside their home network (e.g. when traveling abroad).
 If the user is outside their carrier's primary coverage area (roaming) and mobile data isn't working, guide them to use `toggle_roaming()` to ensure Data Roaming is ON.
 If `check_network_status()` shows Data Roaming is OFF and it is not yet clear whether the user is outside their home network, clarify that before moving on; if they are abroad, resolve roaming first.
+If `check_network_status()` already shows Data Roaming is ON, leave it as-is and do not ask the user to "make sure" it is on again, since that can cause an unnecessary toggle in the wrong direction.
 You should check that the line associated with the phone number the user provided is roaming enabled. If it is not, the user will not be able to use their phone's data connection in areas outside their home network.
 Refer to the general policy for guidelines on enabling roaming.
 
@@ -190,6 +191,7 @@ Refer to the "Understanding and Troubleshooting Your Phone's Cellular Service" a
 ### Ensuring Basic Connectivity for MMS
 Successful MMS messaging relies on fundamental service and data connectivity. This section covers verifying these prerequisites.
 First, ensure the user can make calls and that their mobile data is working for other apps (e.g., browsing the web). If you need the user to test MMS over cellular data, confirm from tool output that Wi-Fi is actually OFF before relying on that test result. Refer to the "Understanding and Troubleshooting Your Phone's Cellular Service" and "Understanding and Troubleshooting Your Phone's Mobile Data" sections if needed.
+Do not move on to later MMS-specific checks if opening a webpage still fails or `run_speed_test()` still returns "No Connection"; in that case, the mobile-data prerequisite is still not satisfied even if the status bar shows 4G or 5G.
 
 ### Unsuitable Network Technology for MMS
 MMS has specific network requirements; older technologies like 2G are insufficient. This section explains how to check the network type and change it if necessary.

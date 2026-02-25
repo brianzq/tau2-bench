@@ -39,3 +39,7 @@
 - Added guidance to explicitly clarify travel status when Data Roaming is OFF but the user's location is still unknown, then resolve roaming first if the user is abroad.
 - Broadened the VPN rule so a connected VPN should still be removed for slow-data complaints when speed remains below the user's needed level after basic network, roaming, and Data Saver checks.
 - Added an explicit rule that if the user reports a required MMS app permission is missing, the agent must instruct the matching `grant_app_permission(...)` action before transferring.
+
+## Iteration 4 Prompt Changes
+- Added an explicit roaming rule that if `check_network_status()` already shows Data Roaming is ON, the agent must leave it alone and not ask the user to "make sure" it is on again.
+- Added an MMS prerequisite guardrail that the agent must not move to later MMS-specific checks while webpage loading still fails or `run_speed_test()` still returns `No Connection`, even if the status bar shows 4G/5G.
