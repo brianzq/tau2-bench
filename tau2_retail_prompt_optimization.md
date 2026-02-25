@@ -33,4 +33,12 @@ Improve the retail domain success rate for `openai/gpt-5.4-0219-1020-1p-int-ev3`
 ### Iteration 2
 
 - Prompt change: make multi-request decomposition more explicit and require exact user-provided structured values (for example, tool reason fields) instead of choosing them implicitly.
-- Status: prompt edited, pending commit and rerun on the 15 remaining failures
+- Commit: `c7ff922` (`Clarify retail multi-request handling`)
+- Rerun file: `data/simulations/retail_prompt_opt_iter2_failed15_k1_xhigh.json`
+- Rerun result on prior failures: `5/15` passed, `10/15` still failed
+- Remaining failed task IDs: `31,32,39,34,82,38,72,20,41,105`
+
+### Iteration 3
+
+- Prompt change: explicitly preserve full stored addresses, follow only the matching branch for conditional requests, and tighten cancel-reason mapping.
+- Status: prompt edited, pending commit and rerun on the 10 remaining failures
