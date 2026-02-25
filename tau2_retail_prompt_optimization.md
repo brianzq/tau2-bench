@@ -91,4 +91,12 @@ Improve the retail domain success rate for `openai/gpt-5.4-0219-1020-1p-int-ev3`
 ### Iteration 7
 
 - Prompt change: prioritize email auth when email is available, avoid proactively proposing alternative transactions after a denial, treat reference orders/items as references only unless explicitly acted on, preserve unchanged original attributes when a replacement is only partially specified, prefer the user's new/current address over an old one, map cost-based cancellations to `no longer needed`, default damaged delivered items to return unless the user clearly wants a replacement, and default item-change payment to the original order payment method unless the user explicitly changes it.
-- Status: prompt edited, pending commit and rerun on the new full-run failure subset
+- Commit: `e1aeb96` (`Stabilize retail prompt for full-suite failures`)
+- Rerun file: `data/simulations/retail_prompt_opt_iter7_trial0_failed13_k1_xhigh.json`
+- Rerun result on the 13 trial-0 failures from the full run: `9/13` passed
+- Remaining failed task IDs from that rerun: `79,74,109,105`
+
+### Iteration 8
+
+- Prompt change: if the user wants one item to match another item they already ordered, prefer that exact referenced variant; execute multiple supported actions in the order the user requested; allow an explicitly requested different existing payment method for item changes; do not block an item change solely because of a manual gift-card balance check; and infer a stored address directly from the referenced order when the user says the correct address is already in their order history.
+- Status: prompt edited, pending commit and rerun on the remaining 4-task subset
