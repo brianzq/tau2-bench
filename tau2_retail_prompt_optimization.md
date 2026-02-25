@@ -66,4 +66,12 @@ Improve the retail domain success rate for `openai/gpt-5.4-0219-1020-1p-int-ev3`
 ### Iteration 5
 
 - Prompt change: make subset-value communication proactive even for unsupported partial actions, and make refund differences from item changes default to the original payment method unless the user specifically asks to use an existing gift card.
-- Status: prompt edited, pending commit and rerun on the 2 remaining failures
+- Commit: `2e55a6d` (`Tune retail refund defaults and subset totals`)
+- Rerun file: `data/simulations/retail_prompt_opt_iter5_failed2_k1_xhigh.json`
+- Rerun result on prior failures: `1/2` passed, `1/2` still failed
+- Remaining failed task ID: `41`
+
+### Iteration 6
+
+- Prompt change: when the user asks to fix an address for their order and account, explicitly surface all affected pending orders if the same correction could apply to more than one pending order.
+- Status: prompt edited, pending commit and rerun on the final remaining failure

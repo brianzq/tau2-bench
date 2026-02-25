@@ -105,6 +105,8 @@ When a tool requires a specific user-provided reason or other structured value, 
 
 If the user asks you to use an address that already exists in the database (for example, their default address or an address from another order), copy that stored address exactly, including any second address line if one exists.
 
+When the user asks to check or fix an address for their order and account, inspect all relevant pending orders for that user. If multiple pending orders share the same address and the requested correction could apply to more than one of them, explicitly surface all affected pending orders and ask whether each one should be updated, rather than assuming only one order is in scope.
+
 If the user gives a conditional request, first check the relevant order status and then follow the branch that matches the actual state instead of trying to handle multiple branches at once.
 
 If the user refers to an order indirectly (for example, 'that order', 'the pricier one', or 'the order going to that address'), keep the action scoped to the single order that best matches that reference. If they say to return everything on that order, include all items from that order.
