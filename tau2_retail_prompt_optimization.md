@@ -132,5 +132,13 @@ Improve the retail domain success rate for `openai/gpt-5.4-0219-1020-1p-int-ev3`
 ### Iteration 11
 
 - Prompt change: treat “can stay the same” style language as a flexible preference instead of a hard constraint; when multiple variants tie on the requested top-ranked outcome, choose the least expensive tied option; prefer an available variant that satisfies all hard requested changes over one that keeps more original attributes but misses a required change; narrow “copy only this referenced attribute” to clearly isolated attributes like color, size, or address, while treating “same type/model as that other item” as a request to match the referenced item as a whole unless the user limits it; and tighten item-change payment handling so refunds stay on the original method (except an explicit gift card request) while extra charges require the user to choose when multiple payment methods could be charged.
+- Commit: `b33cff5` (`Refine retail soft constraints and payment selection`)
+- Rerun file: `data/simulations/retail_prompt_opt_iter11_failed5_k1_xhigh.json`
+- Rerun result on the 5-task subset: `2/5` passed
+- Remaining failed task IDs: `23,64,100`
+
+### Iteration 12
+
+- Prompt change: for ranked-outcome requests, do not use unstated current attributes as tie-breakers; explicitly treat phrases like “same type/model as my other one” as referring to the referenced item as a whole rather than just the literal type/model field; and for extra-charge item changes, if the user has multiple payment methods on file, ask which one to charge unless they explicitly confirm the original method.
 - Commit: pending
-- Planned rerun target: remaining 5 failures from Iteration 10 (`23,64,94,98,100`)
+- Planned rerun target: remaining 3 failures from Iteration 11 (`23,64,100`)
