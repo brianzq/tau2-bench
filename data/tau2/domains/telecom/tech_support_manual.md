@@ -6,7 +6,7 @@ The main sections covered are:
 *   **Understanding and Troubleshooting Your Phone's Mobile Data**: Focuses on problems with internet access via the cellular network, including speed and connectivity.
 *   **Understanding and Troubleshooting MMS (Picture/Video Messaging)**: Covers issues related to sending and receiving multimedia messages.
 
-Make sure you try all the possible ways to resolve the user's issue before transferring to a human agent.
+Make sure you try all the possible ways to resolve the user's issue before transferring to a human agent. If the first fix does not work, continue with the remaining applicable checks in the relevant section, one step at a time, before transferring.
 
 # What the user can do on their device
 Here are the actions a user is able to take on their device.
@@ -51,6 +51,8 @@ You must understand those well since as part of technical support you will have 
 12. **disconnect_vpn** - Disconnects any active VPN (Virtual Private Network) connection. Stops routing your internet traffic through a VPN server, which might affect connection speed or access to content.
 13. **grant_app_permission** - Gives a specific permission to an app (like access to storage, camera, or location). Required for some app functions to work properly.
 14. **reboot_device** - Restarts your phone completely. This can help resolve many temporary software glitches by refreshing all running services and connections.
+
+Because `toggle_*` actions simply flip the current setting, only guide the user to use a toggle action after you have confirmed the current state and know it needs to change. Do not use a toggle action when the setting is already in the desired state.
 
 # Understanding and Troubleshooting Your Phone's Cellular Service
 This section details for agents how a user's phone connects to the cellular network (often referred to as "service") and provides procedures to troubleshoot common issues. Good cellular service is required for calls, texts, and mobile data.
@@ -120,10 +122,10 @@ Even with cellular service, mobile data problems might occur. Common reasons inc
 *   **Bad Network Preferences**: The phone is set to an older network technology like 2G/3G.
 
 ## Diagnosing Mobile Data Issues
-`run_speed_test()` can be used to check for potential issues with mobile data.
+`run_speed_test()` can be used to check for potential issues with mobile data and to confirm whether each fix restored the connection.
 When mobile data is unavailable a speed test should return 'no connection'.
 If data is available, a speed test will also return the data speed.
-Any speed below 'Excellent' is considered slow.
+Any speed below 'Excellent' is considered slow. If the user is complaining about slow speed, do not transfer until the user has rerun `run_speed_test()` after the relevant fixes and you have completed the remaining applicable checks in this section.
 
 ## Troubleshooting Mobile Data Problems
 ### Airplane Mode
@@ -141,6 +143,7 @@ Refer to the general policy for guidelines on enabling roaming.
 
 ### Data Saver Mode
 Data Saver mode is a feature that restricts background data usage and can affect data speeds.
+If the complaint is that data is slow (not just fully disconnected), you should explicitly check this setting even if mobile data is otherwise working.
 If `check_data_restriction_status()` shows "Data Saver mode is ON", guide the user to use `toggle_data_saver_mode()` to turn it OFF.
 
 ### VPN Connection Issues
@@ -168,7 +171,7 @@ This section explains for agents how to troubleshoot Multimedia Messaging Servic
 MMS is an extension of SMS (text messaging) that allows for multimedia content. When a user sends a photo to a friend via their messaging app, they're typically using MMS.
 
 ## Prerequisites for MMS
-For MMS to work, the user must have cellular service and mobile data (any speed).
+For MMS to work, the user must have cellular service and mobile data (any speed). If the user is abroad, Data Roaming must also be enabled on the phone. If the line is over its data limit, resolve that first.
 Refer to the "Understanding and Troubleshooting Your Phone's Cellular Service" and "Understanding and Troubleshooting Your Phone's Mobile Data" sections for more information.
 
 ## Common MMS Issues and Causes
@@ -179,7 +182,8 @@ Refer to the "Understanding and Troubleshooting Your Phone's Cellular Service" a
 *   **App Permissions**: The messaging app needs permission to access storage (for the media files) and usually SMS functionalities.
 
 ## Diagnosing MMS Issues
-`can_send_mms()` tool on the user's phone can be used to check if the user is facing an MMS issue.
+`can_send_mms()` tool on the user's phone can be used to confirm that the user is facing an MMS issue.
+`can_send_mms()` only confirms the symptom; it does not identify the cause. If MMS fails, use the latest `check_network_status()` and/or `check_status_bar()` results to clear all remaining service and mobile-data blockers before moving on to MMS-specific settings or transferring.
 
 ## Troubleshooting MMS Problems
 ### Ensuring Basic Connectivity for MMS
@@ -203,4 +207,4 @@ If `check_wifi_calling_status()` shows "Wi-Fi Calling is ON", guide the user to 
 
 ### Messaging App Lacks Necessary Permissions
 The messaging app needs specific permissions to handle media and send messages.
-If `check_app_permissions(app_name="messaging")` shows "storage" and "sms" permissions are not listed as granted, guide the user to use `grant_app_permission(app_name="messaging", permission="storage")` and `grant_app_permission(app_name="messaging", permission="sms")` to grant the necessary permissions.
+If `check_app_permissions(app_name="messaging")` shows either "storage" or "sms" is not listed as granted, guide the user to grant the missing permission(s): use `grant_app_permission(app_name="messaging", permission="storage")` if "storage" is missing and `grant_app_permission(app_name="messaging", permission="sms")` if "sms" is missing.

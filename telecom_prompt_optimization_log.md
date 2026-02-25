@@ -1,0 +1,20 @@
+# Telecom Prompt Optimization Log
+
+## Iteration 0 Baseline
+- Run file: `data/simulations/telecom_prompt_opt_iter0_baseline_k1_xhigh.json`
+- Agent model: `openai/gpt-5.4-0219-1020-1p-int-ev3`
+- User model: `gpt-4.1`
+- Result: 103/114 passed, `pass@1 = 0.9035`
+- Common failure patterns:
+  - The agent transferred before finishing the remaining applicable troubleshooting steps.
+  - The agent did not use the right verification tool before deciding to transfer.
+  - The MMS permission rule was too strict when only one permission was missing.
+  - The manual did not make it explicit enough that `toggle_*` actions can flip a correct setting into the wrong state.
+
+## Iteration 1 Prompt Changes
+- Expanded the top-level troubleshooting rule to require continuing through remaining applicable checks one step at a time before transfer.
+- Added a toggle-safety rule so toggle actions are only used after confirming the current state.
+- Strengthened mobile-data verification guidance around `run_speed_test()` and slow-speed complaints.
+- Made Data Saver more explicit for slow-speed issues.
+- Clarified MMS prerequisites and diagnosis order, including abroad roaming and data-overage blockers.
+- Fixed the MMS permission rule so a single missing permission still triggers the corresponding grant action.
