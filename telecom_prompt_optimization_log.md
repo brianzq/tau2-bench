@@ -18,3 +18,13 @@
 - Made Data Saver more explicit for slow-speed issues.
 - Clarified MMS prerequisites and diagnosis order, including abroad roaming and data-overage blockers.
 - Fixed the MMS permission rule so a single missing permission still triggers the corresponding grant action.
+
+## Iteration 1 Validation
+- Failed-task rerun: `data/simulations/telecom_prompt_opt_iter1_failed11_k1_xhigh.json`
+- Result: 11/11 passed
+- Full rerun: `data/simulations/telecom_prompt_opt_iter1_full_k1_xhigh.json`
+- Result: 113/114 passed, `pass@1 = 0.9912`
+- Residual miss: one hard MMS case still transferred after APN reset instead of continuing to the Wi-Fi Calling and app-permission checks.
+
+## Iteration 2 Prompt Change
+- Added an explicit instruction that if MMS still fails after APN reset and reboot, the agent must continue to the Wi-Fi Calling and Messaging App Permissions checks before transferring.

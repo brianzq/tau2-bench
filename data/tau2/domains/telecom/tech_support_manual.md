@@ -200,6 +200,7 @@ MMSC is the Multimedia Messaging Service Center. It is the server that handles M
 Those are specified as part of the APN settings. Incorrect MMSC URL, are a very common cause of MMS issues.
 If `check_apn_settings()` shows MMSC URL is not set, guide the user to use `reset_apn_settings()` to reset the APN settings.
 After resetting the APN settings, the user must be instructed to use `reboot_device()` for the changes to apply.
+If MMS still does not work after the APN reset and reboot, continue with the Wi-Fi Calling and Messaging App Permissions checks below before transferring.
 
 ### Investigating Wi-Fi Calling Interference with MMS
 Wi-Fi Calling settings can sometimes conflict with MMS functionality.
