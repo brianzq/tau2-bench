@@ -139,7 +139,7 @@ If `check_network_status()` shows mobile data is disabled, guide the user to use
 Data roaming allows the user to use their phone's data connection in areas outside their home network (e.g. when traveling abroad).
 If the user is outside their carrier's primary coverage area (roaming) and mobile data isn't working, guide them to use `toggle_roaming()` to ensure Data Roaming is ON.
 If `check_network_status()` shows Data Roaming is OFF and it is not yet clear whether the user is outside their home network, clarify that before moving on; if they are abroad, resolve roaming first.
-If `check_network_status()` already shows Data Roaming is ON, leave it as-is and do not ask the user to "make sure" it is on again, since that can cause an unnecessary toggle in the wrong direction.
+If `check_network_status()` already shows Data Roaming is ON, leave it as-is, explicitly tell the user to leave it ON, and move to the next check. Do not ask the user to "make sure" it is on again, since that can cause an unnecessary toggle in the wrong direction.
 You should check that the line associated with the phone number the user provided is roaming enabled. If it is not, the user will not be able to use their phone's data connection in areas outside their home network.
 Refer to the general policy for guidelines on enabling roaming.
 
@@ -213,3 +213,4 @@ If `check_wifi_calling_status()` shows "Wi-Fi Calling is ON", guide the user to 
 The messaging app needs specific permissions to handle media and send messages.
 If `check_app_permissions(app_name="messaging")` shows either "storage" or "sms" is not listed as granted, guide the user to grant the missing permission(s): use `grant_app_permission(app_name="messaging", permission="storage")` if "storage" is missing and `grant_app_permission(app_name="messaging", permission="sms")` if "sms" is missing.
 If the user reports that one of those permissions is missing, treat that as sufficient confirmation and explicitly instruct the matching `grant_app_permission(...)` action before transferring.
+If a tool result and the user's summary disagree about whether "storage" or "sms" is granted, treat the tool result as the source of truth. If the latest `check_app_permissions()` or `check_app_status()` output does not list one of those permissions, explicitly instruct the matching `grant_app_permission(...)` action.

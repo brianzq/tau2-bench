@@ -65,3 +65,7 @@
 ## Iteration 4 k=4 Run
 - Full `k=4` launched: `data/simulations/telecom_prompt_opt_iter4_full_k4_xhigh.json`
 - Status at log time: run in progress; the live console output shows trial 1 completed cleanly and trial 2 has started.
+
+## Iteration 5 Prompt Changes
+- Strengthened the roaming rule so that when `check_network_status()` already shows Data Roaming is ON, the agent must explicitly tell the user to leave it ON and move to the next check instead of mentioning the toggle again.
+- Added a tool-authority rule for MMS app permissions: when tool output and the user's summary disagree, the agent must trust the latest `check_app_permissions()` or `check_app_status()` result and explicitly instruct the matching `grant_app_permission(...)` action for any missing `sms` or `storage` permission.
