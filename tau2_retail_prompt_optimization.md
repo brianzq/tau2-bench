@@ -54,3 +54,8 @@ Improve the retail domain success rate for `openai/gpt-5.4-0219-1020-1p-int-ev3`
 - If those targeted gains hold on a full rerun, the baseline `87/114` would project to `106/114` (`0.9298`), but this has not been verified on a fresh full-domain run yet.
 - Stop condition:
   - Further improvements now look likely to require narrower, more task-shaped rules (for example, very specific order-selection or variant-selection heuristics), which would conflict with the minimal and generic prompt-change constraint.
+
+### Iteration 4
+
+- Prompt change: make transfer a true last resort, keep unsupported requests in-chat, ask for zip neutrally during authentication, scope indirect references like "that order" to a single best match, resolve conflicts between an order ID and the described order details, state exact requested refund/subtotal amounts, preserve prior attributes when finding budget-feasible alternatives, and default refund differences to the original payment method unless the user explicitly chooses another eligible destination.
+- Status: prompt edited, pending commit and rerun on the 8 remaining failures
