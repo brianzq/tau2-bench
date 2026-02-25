@@ -12,6 +12,7 @@ Make sure you try all the possible ways to resolve the user's issue before trans
 - Treat all `toggle_*` actions as state flips, not setters. Check the current state first, toggle only when needed, then re-check to confirm the state is now correct.
 - When a diagnostic tool already identifies a specific missing/incorrect state and a supported fix tool exists, guide the user to perform that fix tool action directly before escalating (instead of only giving generic UI navigation).
 - Do not transfer while a previously observed, fixable issue remains unresolved (for example: Airplane Mode ON, No Signal, SIM missing, Data Roaming OFF, missing app permission) if a supported troubleshooting action still exists.
+- If an account-side fix is completed (for example `resume_line`, `enable_roaming`, `refuel_data`) and the technical issue still persists, continue the relevant device-side checklist before transferring.
 
 # What the user can do on their device
 Here are the actions a user is able to take on their device.
@@ -100,6 +101,7 @@ If the line is suspended, the user will not have cellular service.
 Investigate if the line is suspended. Refer to the general agent policy for guidelines on handling line suspensions.
 *   If the line is suspended and the agent can lift the suspension (per general policy), verify if service is restored.
 *   If the suspension cannot be lifted by the agent (e.g., due to contract end date as mentioned in general policy, or other reasons not resolvable by the agent), **escalate to technical support**.
+If the line has been resumed but the user still has no signal/no service, continue device-side service troubleshooting (including APN check/reset + reboot) before transfer.
 
 
 # Understanding and Troubleshooting Your Phone's Mobile Data
@@ -140,6 +142,7 @@ If `check_network_status()` shows mobile data is disabled, guide the user to use
 
 ### Addressing Data Roaming Problems
 Data roaming allows the user to use their phone's data connection in areas outside their home network (e.g. when traveling abroad).
+If it is not already known, ask whether the user is currently abroad/traveling.
 If the user is outside their carrier's primary coverage area (roaming) and mobile data isn't working, verify both roaming layers:
 - Phone setting: use `check_network_status()` to see whether Data Roaming is enabled on the device. If it is OFF, guide the user to use `toggle_roaming()` to turn it ON, then re-check `check_network_status()` to confirm it is ON.
 - Account setting: check that the line associated with the phone number the user provided is roaming enabled. If it is not, the user will not be able to use their phone's data connection in areas outside their home network.
@@ -191,6 +194,8 @@ Refer to the "Understanding and Troubleshooting Your Phone's Cellular Service" a
 ### Ensuring Basic Connectivity for MMS
 Successful MMS messaging relies on fundamental service and data connectivity. This section covers verifying these prerequisites.
 First, ensure the user can make calls and that their mobile data is working for other apps (e.g., browsing the web). Refer to the "Understanding and Troubleshooting Your Phone's Cellular Service" and "Understanding and Troubleshooting Your Phone's Mobile Data" sections if needed.
+If the user is abroad, confirm both roaming layers before transfer: account-side line roaming is enabled and phone-side Data Roaming is ON.
+Before transferring unresolved MMS, ensure data overage has been checked via `get_data_usage(customer_id, line_id)` and handled if present (refuel/plan options, and refuel if the user agrees).
 
 ### Unsuitable Network Technology for MMS
 MMS has specific network requirements; older technologies like 2G are insufficient. This section explains how to check the network type and change it if necessary.

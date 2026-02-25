@@ -27,3 +27,15 @@
 - Compact-prompt revalidation on original baseline-failed 17 tasks with `reasoning_effort: xhigh` (`k=1`):
   - `data/simulations/telecom_prompt_compact17_xhigh_k1.json`
   - `17/17` passed.
+
+## Post-Consolidation Recovery (after `2026-02-24T15:32:23.801522...`)
+- Full run result to analyze: `445/456` passed (`97.6%`), `11` failed.
+- Dominant misses: early transfer after account-side actions, with missing `enable_roaming` / `toggle_roaming` / `grant_app_permission` / `reset_apn_settings`.
+- Minimal prompt edits applied to `tech_support_manual.md`:
+  - one cross-cutting rule: after account-side fixes, continue device-side checklist before transfer.
+  - one service guard: if line resumed but still no service, continue APN/device troubleshooting before transfer.
+  - one roaming discovery line: ask if user is abroad when unknown.
+  - two short MMS escalation guards: confirm roaming layers for abroad MMS before transfer; check/handle overage before MMS transfer.
+- Targeted rerun on those 11 failed task IDs (`xhigh`, `k=1`):
+  - `data/simulations/telecom_recover_from_1532_failed11_xhigh_k1.json`
+  - `11/11` passed.
