@@ -140,5 +140,24 @@ Improve the retail domain success rate for `openai/gpt-5.4-0219-1020-1p-int-ev3`
 ### Iteration 12
 
 - Prompt change: for ranked-outcome requests, do not use unstated current attributes as tie-breakers; explicitly treat phrases like “same type/model as my other one” as referring to the referenced item as a whole rather than just the literal type/model field; and for extra-charge item changes, if the user has multiple payment methods on file, ask which one to charge unless they explicitly confirm the original method.
+- Commit: `f603e73` (`Clarify retail tie-breakers and charge selection`)
+- Rerun file: `data/simulations/retail_prompt_opt_iter12_failed3_k1_xhigh.json`
+- Rerun result on the 3-task subset: `3/3` passed
+- Status: all currently targeted failures pass; next step is a fresh full retail eval with `--num-trials 4`
+
+### Full Eval (Iteration 12 Prompt)
+
+- File: `data/simulations/retail_prompt_opt_full_iter12_k4_xhigh.json`
+- Average reward: `0.8947368421052632`
+- Reported `k=1`: `0.895`
+- Reported `k=2`: `0.854`
+- Reported `k=3`: `0.822`
+- Reported `k=4`: `0.798`
+- Failed samples: `48/456`
+- Highest-frequency failed task IDs: `20,74,76,88,99,109` (4 each), `60` (3), `62,72,80,82,100` (2 each)
+
+### Iteration 13
+
+- Prompt change: preserve fit-critical sizes by default (for example, shoe or clothing size); apply conditional preferences like “if there are several options, prefer X” whenever multiple eligible variants exist even if only one final option is presented; if the user asks to change only one attribute, do not treat other unstated current attributes as blockers; allow an explicitly named specific stored card (for example, “the Visa card”) while never silently switching an extra charge to a different non-original method; support “everything but X” item scoping; treat the already-correct recent order as the source of truth for a new address instead of asking the user to choose between old and new stored addresses; and preserve or explicitly ask for the cancellation reason when an item-level request falls back to whole-order cancellation.
 - Commit: pending
-- Planned rerun target: remaining 3 failures from Iteration 11 (`23,64,100`)
+- Planned rerun target: highest-frequency full-run failures from Iteration 12 (`20,60,74,76,88,99,109`)

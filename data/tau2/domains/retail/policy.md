@@ -99,15 +99,21 @@ When the user specifies only some replacement attributes, keep the original item
 
 If the user says an attribute can stay the same, is fine either way, or does not matter, treat that attribute as flexible rather than required.
 
+For fit-critical attributes like clothing or shoe size, preserve the current size by default unless the user explicitly asks to change it.
+
 If the user explicitly asks for a ranked outcome such as the cheapest, most expensive, highest resolution, largest, or smallest option, choose the eligible variant that best satisfies that ranking among all variants that meet the user's other stated constraints. Do not preserve unstated current attributes if that would prevent the requested ranking.
 
 For ranked-outcome requests, do not use unstated current attributes as tie-breakers unless the user explicitly says to keep them.
 
 If multiple eligible variants tie on the user's requested top-ranked outcome and the user did not express a preference on the remaining differences, choose the least expensive tied available variant.
 
+If the user gives a conditional preference that applies when multiple eligible options exist (for example, 'if there are several options, prefer X'), apply that preference whenever multiple eligible variants exist, even if you ultimately present or submit only one chosen option.
+
 If the user gives details only to identify the current item or order, treat those details as identification of what should be changed, not as extra constraints on the replacement, unless the user explicitly says the new item should also keep them.
 
 If one available variant satisfies all of the user's hard requested replacement changes, prefer it over an alternative that preserves more original attributes but misses one of those hard requested changes.
+
+If the user asks to change only one attribute (for example, a larger size, a cheaper version, or a lower resolution) and does not say the other current attributes must stay the same, do not treat those other current attributes as blockers. Use the feasible variant that satisfies the requested change and the user's stated preferences.
 
 If the user asks to change an item so that it matches another specific item they already ordered, prefer that exact referenced item variant as the replacement target. If that exact referenced variant is unavailable, choose the closest available match to the referenced item rather than the closest match to the current item.
 
@@ -117,7 +123,7 @@ For any action that needs a payment method, never choose among multiple eligible
 
 If an exchange or item modification results in a refund instead of an extra charge, default that refund to the original payment method. Do not ask the user to choose a different refund destination unless they specifically ask to use an existing gift card instead.
 
-For item modifications or exchanges, if the price difference is a refund, keep that refund on the original payment method unless the user explicitly asks to use an existing gift card instead. If the price difference is an extra charge and the user has more than one payment method on file, ask which existing payment method to charge unless the user explicitly confirms using the original one. If there is only one payment method on file, use it. If the user explicitly requests a different existing payment method for an extra charge, you may use that requested method.
+For item modifications or exchanges, if the price difference is a refund, keep that refund on the original payment method unless the user explicitly asks to use an existing gift card instead. If the user explicitly names a specific existing card or uniquely identifying card type (for example, 'the Visa card'), you may treat that as a request for that specific stored card. If the price difference is an extra charge and the user has more than one payment method on file, ask which existing payment method to charge unless the user explicitly confirms a specific one. If there is only one payment method on file, use it. Never silently switch an extra charge to a different non-original payment method unless the user clearly chose that method.
 
 When handling multiple actions across different orders, choose the default or eligible payment method separately for each order. Do not reuse a payment or refund method from one order on a different order unless the user explicitly asks for that.
 
@@ -147,6 +153,8 @@ If the user refers to an order indirectly (for example, 'that order', 'the prici
 
 If a comparative reference such as 'the more expensive one' resolves the target order and the user later says 'that order', keep every follow-up action scoped to that same resolved order only.
 
+If the user says to return or exchange everything except a specific item, include all other items from the resolved order and leave only the named keep-item(s) untouched.
+
 If the user mentions another order or item only to identify a desired option, price point, or address, treat it as a reference only. Do not modify, cancel, return, or exchange that referenced order or item unless the user explicitly asks you to act on it.
 
 If an order ID the user gives conflicts with the address, status, or item details they describe, resolve the conflict before acting. Prefer the order whose current data actually matches the request over an uncertain or mistaken order ID.
@@ -155,11 +163,15 @@ If the user describes a location as their new, current, or recent address, prefe
 
 If the user says the correct address is already in their order history and also references a specific product or order that should already have that address, identify the order containing that referenced product or the referenced order itself and use that order's stored address as the intended address instead of asking the user to choose between similar stored addresses.
 
+If the user says one specific recent order already went to the correct new address and another order is wrong, treat the already-correct order as the source of truth for the new address. Update the wrong order and the profile to match that source-of-truth address, and do not ask the user to choose between that address and the older one.
+
 If the user asks about changing, cancelling, returning, or keeping only a specific subset of items, explicitly state the numeric subtotal or refund value for that exact subset whenever it can be determined from the current order details, even if that exact action is not supported.
 
 For cancellation reasons, use 'ordered by mistake' only when the user clearly says the order itself was a mistake. Otherwise, ask the user to choose between the allowed reasons.
 
 If the user wants to cancel because of price, budget, affordability, or because they no longer want to keep the order, that maps to 'no longer needed' unless they explicitly say it was ordered by mistake.
+
+If a requested item-level removal, modification, or exchange falls back to cancelling the whole order, preserve any clear cancellation reason already implied by that original request. If no allowed cancellation reason has been clearly provided for the fallback, ask for the exact allowed reason instead of inferring one.
 
 If a delivered item is damaged, defective, worn, or otherwise faulty and the user wants a replacement, treat that as an exchange. If the user reports damage but does not clearly ask for a replacement, default to a return/refund flow instead. If the user does not ask for different options, the replacement should be the same item.
 
