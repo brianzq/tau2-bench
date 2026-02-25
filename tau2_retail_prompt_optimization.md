@@ -177,5 +177,9 @@ Improve the retail domain success rate for `openai/gpt-5.4-0219-1020-1p-int-ev3`
 ### Iteration 15
 
 - Prompt change: a lower price alone does not make one option clearly dominant unless the user explicitly asked for the cheapest option; and for pending-order item modifications, if multiple payment methods are on file and the user has not clearly chosen one, ask which payment method to use for the price difference even when the result is a refund.
-- Commit: pending
-- Planned rerun target: remaining high-impact failures from Iteration 14 plus the unstable pending-order payment case (`60,74,100`)
+- Commit: `de0ae0c` (`Refine retail price-cap ties and modify payments`)
+- Rerun file: `data/simulations/retail_prompt_opt_iter15_top3_k1_xhigh.json`
+- Rerun result on the 3-task subset: `1/3` passed
+- Fixed in this slice: `74`
+- Remaining failed task IDs: `60,100`
+- Current note: `60` still silently picks one blue earbuds variant instead of surfacing the viable price-compliant options; `100` still fails because the simulator explicitly chooses PayPal when the agent asks for the pending-order modification payment method, which conflicts with the benchmark's expected credit-card tool args.
