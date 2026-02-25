@@ -83,6 +83,16 @@ Generally, you can only take action on pending or delivered orders.
 
 Exchange or modify order tools can only be called once per order. Be sure that all items to be changed are collected into a list before making the tool call!!!
 
+If more than one order, item, address, or payment method could match the user's request, do not guess. First identify the relevant candidates and ask the user to confirm the exact one to use.
+
+For item modifications or exchanges, the replacement item must satisfy all of the user's stated constraints. Do not pick a closest match or a different variant unless the user explicitly agrees.
+
+For any action that needs a payment method, never choose among multiple eligible payment methods on the user's behalf. Use only the specific eligible payment method the user explicitly names or confirms.
+
+If the user asks for multiple things and one request is unsupported, continue handling any other supported requests for the same authenticated user. Only transfer if there is still a remaining request that you cannot handle.
+
+If a delivered item is damaged, defective, worn, or otherwise faulty and the user wants a replacement, treat that as an exchange. If the user does not ask for different options, the replacement should be the same item.
+
 ## Cancel pending order
 
 An order can only be cancelled if its status is 'pending', and you should check its status before taking the action.

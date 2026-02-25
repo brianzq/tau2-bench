@@ -1,0 +1,28 @@
+# Tau2 Retail Prompt Optimization Log
+
+## Goal
+
+Improve the retail domain success rate for `openai/gpt-5.4-0219-1020-1p-int-ev3` with minimal, generic edits to `data/tau2/domains/retail/policy.md`.
+
+## Iteration Log
+
+### Baseline
+
+- Status: completed
+- Eval command: `tau2 run --domain retail --agent-llm openai/gpt-5.4-0219-1020-1p-int-ev3 --user-llm gpt-4.1 --num-trials 1 --max-concurrency 115 --agent-llm-args '{"reasoning_effort": "xhigh"}'`
+- Result file: `data/simulations/2026-02-24T23:09:39.470018_retail_llm_agent_gpt-5.4-0219-1020-1p-int-ev3_user_simulator_gpt-4.1.json`
+- Average reward: `0.7631578947368421` (`87/114`)
+- Failed tasks: `27`
+- Failed task IDs: `32,31,37,56,39,15,93,64,82,0,27,20,38,34,18,62,72,91,63,112,41,109,80,107,104,105,100`
+- Notes:
+  - Common failure patterns:
+    - agent guessed among multiple plausible orders/items/addresses instead of forcing disambiguation
+    - agent chose "close enough" replacement variants instead of exact constraint matches
+    - agent picked a payment method without locking to the specific user-confirmed method
+    - agent transferred too early when at least part of the request was still in scope
+    - agent handled damaged-item replacement requests as returns instead of same-item exchanges
+
+### Iteration 1
+
+- Prompt change: add generic rules for disambiguation, exact replacement matching, explicit payment-method confirmation, continuing supported work before transfer, and same-item replacement for damaged delivered items.
+- Status: prompt edited, pending commit and failed-task rerun
