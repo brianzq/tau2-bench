@@ -43,3 +43,25 @@
 ## Iteration 4 Prompt Changes
 - Added an explicit roaming rule that if `check_network_status()` already shows Data Roaming is ON, the agent must leave it alone and not ask the user to "make sure" it is on again.
 - Added an MMS prerequisite guardrail that the agent must not move to later MMS-specific checks while webpage loading still fails or `run_speed_test()` still returns `No Connection`, even if the status bar shows 4G/5G.
+
+## Iteration 2 Recheck
+- Full rerun: `data/simulations/telecom_prompt_opt_iter2_full_k1_xhigh.json`
+- Result: 109/114 passed, `pass@1 = 0.9561`
+- Residual misses clustered around permission confirmation, roaming clarification, VPN cleanup for slow-data complaints, and re-toggling already-correct settings.
+
+## Iteration 3 Validation
+- Failed-task rerun: `data/simulations/telecom_prompt_opt_iter3_failed4_k1_xhigh.json`
+- Result: 3/4 passed
+- Additional single rerun: `data/simulations/telecom_prompt_opt_iter3_single1_k1_xhigh.json`
+- Result: 1/1 passed
+- Residual miss: one hard MMS case still asked the user to "make sure" Data Roaming was on even though it was already confirmed on, which flipped the setting the wrong way and kept mobile data broken.
+
+## Iteration 4 Validation
+- Single rerun: `data/simulations/telecom_prompt_opt_iter4_single1_k1_xhigh.json`
+- Result: 1/1 passed
+- Full rerun: `data/simulations/telecom_prompt_opt_iter4_full_k1_xhigh.json`
+- Result: 114/114 passed, `pass@1 = 1.0000`
+
+## Iteration 4 k=4 Run
+- Full `k=4` launched: `data/simulations/telecom_prompt_opt_iter4_full_k4_xhigh.json`
+- Status at log time: run in progress; the live console output shows trial 1 completed cleanly and trial 2 has started.
