@@ -25,4 +25,12 @@ Improve the retail domain success rate for `openai/gpt-5.4-0219-1020-1p-int-ev3`
 ### Iteration 1
 
 - Prompt change: add generic rules for disambiguation, exact replacement matching, explicit payment-method confirmation, continuing supported work before transfer, and same-item replacement for damaged delivered items.
-- Status: prompt edited, pending commit and failed-task rerun
+- Commit: `2ebc5ec` (`Refine retail prompt decision rules`)
+- Rerun file: `data/simulations/retail_prompt_opt_iter1_failed27_k1_xhigh.json`
+- Rerun result on prior failures: `12/27` passed, `15/27` still failed
+- Remaining failed task IDs: `39,32,31,82,27,72,34,64,0,63,38,80,105,20,41`
+
+### Iteration 2
+
+- Prompt change: make multi-request decomposition more explicit and require exact user-provided structured values (for example, tool reason fields) instead of choosing them implicitly.
+- Status: prompt edited, pending commit and rerun on the 15 remaining failures
