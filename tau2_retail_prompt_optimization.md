@@ -168,5 +168,14 @@ Improve the retail domain success rate for `openai/gpt-5.4-0219-1020-1p-int-ev3`
 ### Iteration 14
 
 - Prompt change: make fit-critical size preservation explicitly override ranked optimization; when multiple eligible variants remain without a clearly dominant user-stated tie-break, surface the viable options instead of silently preferring the one that preserves more unstated current attributes; and make an explicitly named stored card override the default refund rule while enforcing that the only silent default for an extra charge is the original order payment method.
+- Commit: `37a9211` (`Tighten retail tie handling and payment precedence`)
+- Rerun file: `data/simulations/retail_prompt_opt_iter14_top4_k1_xhigh.json`
+- Rerun result on the 4-task subset: `2/4` passed
+- Fixed in this slice: `20,99`
+- Remaining failed task IDs: `60,74`
+
+### Iteration 15
+
+- Prompt change: a lower price alone does not make one option clearly dominant unless the user explicitly asked for the cheapest option; and for pending-order item modifications, if multiple payment methods are on file and the user has not clearly chosen one, ask which payment method to use for the price difference even when the result is a refund.
 - Commit: pending
-- Planned rerun target: remaining high-impact selection/payment failures from Iteration 13 (`20,60,74,99`)
+- Planned rerun target: remaining high-impact failures from Iteration 14 plus the unstable pending-order payment case (`60,74,100`)
