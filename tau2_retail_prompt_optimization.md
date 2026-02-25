@@ -41,4 +41,16 @@ Improve the retail domain success rate for `openai/gpt-5.4-0219-1020-1p-int-ev3`
 ### Iteration 3
 
 - Prompt change: explicitly preserve full stored addresses, follow only the matching branch for conditional requests, and tighten cancel-reason mapping.
-- Status: prompt edited, pending commit and rerun on the 10 remaining failures
+- Commit: `3eebcf2` (`Tighten retail branching and address reuse`)
+- Rerun file: `data/simulations/retail_prompt_opt_iter3_failed10_k1_xhigh.json`
+- Rerun result on prior failures: `2/10` passed, `8/10` still failed
+- Remaining failed task IDs: `32,39,31,82,72,34,41,105`
+
+## Current Best
+
+- Latest prompt commit: `3eebcf2`
+- Total recovered from the original 27 baseline failures across targeted reruns: `19`
+- Remaining unrecovered from that original failure set: `8`
+- If those targeted gains hold on a full rerun, the baseline `87/114` would project to `106/114` (`0.9298`), but this has not been verified on a fresh full-domain run yet.
+- Stop condition:
+  - Further improvements now look likely to require narrower, more task-shaped rules (for example, very specific order-selection or variant-selection heuristics), which would conflict with the minimal and generic prompt-change constraint.
