@@ -124,5 +124,13 @@ Improve the retail domain success rate for `openai/gpt-5.4-0219-1020-1p-int-ev3`
 ### Iteration 10
 
 - Prompt change: do not transfer just to double-check a completed supported action; if multiple items in the same order need the same exchange or modify action, include all of them in the single per-order tool call; when the user asks for ranked outcomes like cheapest, most expensive, or highest resolution, optimize that ranking globally among eligible variants; treat details used only to identify the current item as identifiers rather than replacement constraints; copy a specifically referenced attribute exactly when the user asks to match only that attribute from another item or order; choose payment methods separately for each order when multiple orders are involved; keep comparative references like "that order" scoped to the same resolved order; and for availability-vs-price conditional branches, treat an available but over-budget option as available and follow the too-expensive branch.
+- Commit: `8a34612` (`Sharpen retail ranking and scope rules`)
+- Rerun file: `data/simulations/retail_prompt_opt_iter10_failed9_k1_xhigh.json`
+- Rerun result on the 9-task subset: `4/9` passed
+- Remaining failed task IDs: `23,64,94,98,100`
+
+### Iteration 11
+
+- Prompt change: treat “can stay the same” style language as a flexible preference instead of a hard constraint; when multiple variants tie on the requested top-ranked outcome, choose the least expensive tied option; prefer an available variant that satisfies all hard requested changes over one that keeps more original attributes but misses a required change; narrow “copy only this referenced attribute” to clearly isolated attributes like color, size, or address, while treating “same type/model as that other item” as a request to match the referenced item as a whole unless the user limits it; and tighten item-change payment handling so refunds stay on the original method (except an explicit gift card request) while extra charges require the user to choose when multiple payment methods could be charged.
 - Commit: pending
-- Planned rerun target: latest 9 trial-0 failures from the full Iteration 9 prompt (`20,23,64,82,90,93,94,98,100`)
+- Planned rerun target: remaining 5 failures from Iteration 10 (`23,64,94,98,100`)
