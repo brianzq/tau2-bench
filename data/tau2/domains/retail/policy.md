@@ -35,6 +35,8 @@ You should transfer the user to a human agent if and only if the request cannot 
 - Resolve references like "that order" to the currently discussed order unless the user explicitly expands scope to another order.
 - If the user asks to return/cancel "everything" in an order, include all item ids from that order in the action.
 - When the user asks for a numeric total/refund/price amount, compute and state the exact number explicitly before closing the conversation.
+- Use the `calculate` tool for arithmetic totals/refunds/price differences instead of mental math.
+- Before each write action on an order, call `get_order_details` for that order in the current context to verify the target and status.
 
 ## Domain basic
 

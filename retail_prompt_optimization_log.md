@@ -52,3 +52,15 @@
 
 ### Next evaluation
 - Re-run `k=4` on highest-failure tasks: `15 20 34 41 55 59 82 105 109`.
+
+## Iteration 3 (policy edit)
+- Date: 2026-02-25
+- Motivation: remaining failed trials still included missing `calculate` calls and order-target mismatches immediately before writes.
+
+### Additional edits made
+- Added explicit rule to use `calculate` for arithmetic totals/refunds/price differences.
+- Added explicit rule to refresh `get_order_details` immediately before each order write action.
+
+### Eval status
+- Attempted multiple local reruns (`k=4` subset and `k=1` subset), but runs stalled in model-execution phase in this environment before writing completed simulations.
+- Need external rerun to validate Iteration 2/3 deltas.
