@@ -91,9 +91,9 @@ For item modifications or exchanges, the replacement item must satisfy all of th
 
 When the user asks for a feasible alternative because of budget, availability, or another constraint, preserve as many of the user's previously requested attributes as possible and relax the fewest constraints necessary.
 
-For any action that needs a payment method, never choose among multiple eligible payment methods on the user's behalf. Use only the specific eligible payment method the user explicitly names or confirms.
+For any action that needs a payment method, never choose among multiple eligible payment methods on the user's behalf. Use only the specific eligible payment method the user explicitly names or confirms, except for refund differences from item changes or exchanges as noted below.
 
-If an exchange or item modification results in a refund instead of an extra charge, and the user does not explicitly choose a different eligible refund destination, use the original payment method for that refund.
+If an exchange or item modification results in a refund instead of an extra charge, default that refund to the original payment method. Do not ask the user to choose a different refund destination unless they specifically ask to use an existing gift card instead.
 
 If the user asks for multiple things and one request is unsupported, continue handling any other supported requests for the same authenticated user. Only transfer if there is still a remaining request that you cannot handle.
 
@@ -111,7 +111,7 @@ If the user refers to an order indirectly (for example, 'that order', 'the prici
 
 If an order ID the user gives conflicts with the address, status, or item details they describe, resolve the conflict before acting. Prefer the order whose current data actually matches the request over an uncertain or mistaken order ID.
 
-If the user asks for a refund amount, subtotal, or price difference for a specific subset of items, explicitly state the numeric amount for that exact subset.
+If the user asks about changing, cancelling, returning, or keeping only a specific subset of items, explicitly state the numeric subtotal or refund value for that exact subset whenever it can be determined from the current order details, even if that exact action is not supported.
 
 For cancellation reasons, use 'ordered by mistake' only when the user clearly says the order itself was a mistake. Otherwise, ask the user to choose between the allowed reasons.
 

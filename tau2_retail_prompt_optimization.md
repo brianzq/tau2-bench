@@ -58,4 +58,12 @@ Improve the retail domain success rate for `openai/gpt-5.4-0219-1020-1p-int-ev3`
 ### Iteration 4
 
 - Prompt change: make transfer a true last resort, keep unsupported requests in-chat, ask for zip neutrally during authentication, scope indirect references like "that order" to a single best match, resolve conflicts between an order ID and the described order details, state exact requested refund/subtotal amounts, preserve prior attributes when finding budget-feasible alternatives, and default refund differences to the original payment method unless the user explicitly chooses another eligible destination.
-- Status: prompt edited, pending commit and rerun on the 8 remaining failures
+- Commit: `95f4790` (`Refine retail fallback and scoping rules`)
+- Rerun file: `data/simulations/retail_prompt_opt_iter4_failed8_k1_xhigh.json`
+- Rerun result on prior failures: `6/8` passed, `2/8` still failed
+- Remaining failed task IDs: `34,41`
+
+### Iteration 5
+
+- Prompt change: make subset-value communication proactive even for unsupported partial actions, and make refund differences from item changes default to the original payment method unless the user specifically asks to use an existing gift card.
+- Status: prompt edited, pending commit and rerun on the 2 remaining failures
