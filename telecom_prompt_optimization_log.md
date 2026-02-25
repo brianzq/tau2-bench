@@ -28,3 +28,8 @@
 
 ## Iteration 2 Prompt Change
 - Added an explicit instruction that if MMS still fails after APN reset and reboot, the agent must continue to the Wi-Fi Calling and Messaging App Permissions checks before transferring.
+
+## Iteration 2 Validation
+- Single rerun: `data/simulations/telecom_prompt_opt_iter2_single_k1_xhigh.json`
+- Result: 1/1 passed
+- This removes the lone residual failure from the `113/114` full rerun.
