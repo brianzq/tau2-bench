@@ -107,4 +107,22 @@ Improve the retail domain success rate for `openai/gpt-5.4-0219-1020-1p-int-ev3`
 ### Iteration 9
 
 - Prompt change: if an exact referenced item variant is unavailable, choose the closest available match to the referenced item rather than the current item; and when the user says the correct address is the one tied to a specific product or order in their history, directly use the address from the order containing that referenced product.
-- Status: prompt edited, pending commit and rerun on the remaining 2-task subset
+- Commit: `021bd89` (`Bias toward referenced items and addresses`)
+- Rerun file: `data/simulations/retail_prompt_opt_iter9_failed2_k1_xhigh.json`
+- Rerun result on the remaining 2-task subset: `2/2` passed
+
+### Full Eval (Iteration 9 Prompt)
+
+- File: `data/simulations/retail_prompt_opt_full_iter9_k4_xhigh.json`
+- Average reward: `0.8859649122807017`
+- Reported `k=1`: `0.886`
+- Reported `k=2`: `0.826`
+- Reported `k=3`: `0.781`
+- Reported `k=4`: `0.746`
+- Trial-0 failed task IDs: `90,82,94,64,93,20,23,98,100`
+
+### Iteration 10
+
+- Prompt change: do not transfer just to double-check a completed supported action; if multiple items in the same order need the same exchange or modify action, include all of them in the single per-order tool call; when the user asks for ranked outcomes like cheapest, most expensive, or highest resolution, optimize that ranking globally among eligible variants; treat details used only to identify the current item as identifiers rather than replacement constraints; copy a specifically referenced attribute exactly when the user asks to match only that attribute from another item or order; choose payment methods separately for each order when multiple orders are involved; keep comparative references like "that order" scoped to the same resolved order; and for availability-vs-price conditional branches, treat an available but over-budget option as available and follow the too-expensive branch.
+- Commit: pending
+- Planned rerun target: latest 9 trial-0 failures from the full Iteration 9 prompt (`20,23,64,82,90,93,94,98,100`)
