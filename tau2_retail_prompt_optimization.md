@@ -74,4 +74,21 @@ Improve the retail domain success rate for `openai/gpt-5.4-0219-1020-1p-int-ev3`
 ### Iteration 6
 
 - Prompt change: when the user asks to fix an address for their order and account, explicitly surface all affected pending orders if the same correction could apply to more than one pending order.
-- Status: prompt edited, pending commit and rerun on the final remaining failure
+- Commit: `6691cee` (`Cover multi-order address corrections`)
+- Rerun file: `data/simulations/retail_prompt_opt_iter6_failed1_k1_xhigh.json`
+- Rerun result on prior failures: `1/1` passed
+
+### Full Eval (Iteration 6 Prompt)
+
+- Full run file: `data/simulations/retail_prompt_opt_full_iter6_k4_xhigh.json`
+- `--num-trials 4` result:
+  - average reward: `0.8794`
+  - reported `k=1`: `0.879`
+  - reported `k=4`: `0.719`
+- Trial-0 failures after the full run: `13`
+- Trial-0 failed task IDs: `87,92,82,109,62,99,74,38,30,105,110,54,79`
+
+### Iteration 7
+
+- Prompt change: prioritize email auth when email is available, avoid proactively proposing alternative transactions after a denial, treat reference orders/items as references only unless explicitly acted on, preserve unchanged original attributes when a replacement is only partially specified, prefer the user's new/current address over an old one, map cost-based cancellations to `no longer needed`, default damaged delivered items to return unless the user clearly wants a replacement, and default item-change payment to the original order payment method unless the user explicitly changes it.
+- Status: prompt edited, pending commit and rerun on the new full-run failure subset
