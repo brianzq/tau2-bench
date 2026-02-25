@@ -52,7 +52,7 @@ You must understand those well since as part of technical support you will have 
 13. **grant_app_permission** - Gives a specific permission to an app (like access to storage, camera, or location). Required for some app functions to work properly.
 14. **reboot_device** - Restarts your phone completely. This can help resolve many temporary software glitches by refreshing all running services and connections.
 
-Because `toggle_*` actions simply flip the current setting, only guide the user to use a toggle action after you have confirmed the current state and know it needs to change. Do not use a toggle action when the setting is already in the desired state.
+Because `toggle_*` actions simply flip the current setting, only guide the user to use a toggle action after you have confirmed the current state and know it needs to change. Do not use a toggle action when the setting is already in the desired state. After any toggle action, treat the returned tool output as the source of truth for the new state; if a cellular or MMS test requires Wi-Fi OFF, confirm Wi-Fi is actually OFF before treating the test as valid.
 
 # Understanding and Troubleshooting Your Phone's Cellular Service
 This section details for agents how a user's phone connects to the cellular network (often referred to as "service") and provides procedures to troubleshoot common issues. Good cellular service is required for calls, texts, and mobile data.
@@ -138,6 +138,7 @@ If `check_network_status()` shows mobile data is disabled, guide the user to use
 ### Addressing Data Roaming Problems
 Data roaming allows the user to use their phone's data connection in areas outside their home network (e.g. when traveling abroad).
 If the user is outside their carrier's primary coverage area (roaming) and mobile data isn't working, guide them to use `toggle_roaming()` to ensure Data Roaming is ON.
+If `check_network_status()` shows Data Roaming is OFF and it is not yet clear whether the user is outside their home network, clarify that before moving on; if they are abroad, resolve roaming first.
 You should check that the line associated with the phone number the user provided is roaming enabled. If it is not, the user will not be able to use their phone's data connection in areas outside their home network.
 Refer to the general policy for guidelines on enabling roaming.
 
@@ -149,7 +150,7 @@ If `check_data_restriction_status()` shows "Data Saver mode is ON", guide the us
 ### VPN Connection Issues
 VPN (Virtual Private Network) is a feature that encrypts internet traffic and can help improve data speeds and security.
 However in some cases, a VPN can cause speed to drop significantly.
-If `check_vpn_status()` shows "VPN is ON and connected" and performance level is "Poor", guide the user to use `disconnect_vpn()` to disconnect the VPN.
+If `check_vpn_status()` or `check_status_bar()` shows the VPN is connected, and the complaint is slow data or the speed is still below the user's needed level after the basic network, roaming, and Data Saver checks, guide the user to use `disconnect_vpn()` before transferring.
 
 ### Data Plan Limits Reached
 Each plan specify the maxium data usage per month.
@@ -171,7 +172,7 @@ This section explains for agents how to troubleshoot Multimedia Messaging Servic
 MMS is an extension of SMS (text messaging) that allows for multimedia content. When a user sends a photo to a friend via their messaging app, they're typically using MMS.
 
 ## Prerequisites for MMS
-For MMS to work, the user must have cellular service and mobile data (any speed). If the user is abroad, Data Roaming must also be enabled on the phone. If the line is over its data limit, resolve that first.
+For MMS to work, the user must have cellular service and mobile data (any speed). If the user is abroad, Data Roaming must also be enabled on the phone. If `check_network_status()` shows Data Roaming is OFF and the user's location is still unknown, clarify whether they are abroad before moving on. If the line is over its data limit, resolve that first.
 Refer to the "Understanding and Troubleshooting Your Phone's Cellular Service" and "Understanding and Troubleshooting Your Phone's Mobile Data" sections for more information.
 
 ## Common MMS Issues and Causes
@@ -188,7 +189,7 @@ Refer to the "Understanding and Troubleshooting Your Phone's Cellular Service" a
 ## Troubleshooting MMS Problems
 ### Ensuring Basic Connectivity for MMS
 Successful MMS messaging relies on fundamental service and data connectivity. This section covers verifying these prerequisites.
-First, ensure the user can make calls and that their mobile data is working for other apps (e.g., browsing the web). Refer to the "Understanding and Troubleshooting Your Phone's Cellular Service" and "Understanding and Troubleshooting Your Phone's Mobile Data" sections if needed.
+First, ensure the user can make calls and that their mobile data is working for other apps (e.g., browsing the web). If you need the user to test MMS over cellular data, confirm from tool output that Wi-Fi is actually OFF before relying on that test result. Refer to the "Understanding and Troubleshooting Your Phone's Cellular Service" and "Understanding and Troubleshooting Your Phone's Mobile Data" sections if needed.
 
 ### Unsuitable Network Technology for MMS
 MMS has specific network requirements; older technologies like 2G are insufficient. This section explains how to check the network type and change it if necessary.
@@ -209,3 +210,4 @@ If `check_wifi_calling_status()` shows "Wi-Fi Calling is ON", guide the user to 
 ### Messaging App Lacks Necessary Permissions
 The messaging app needs specific permissions to handle media and send messages.
 If `check_app_permissions(app_name="messaging")` shows either "storage" or "sms" is not listed as granted, guide the user to grant the missing permission(s): use `grant_app_permission(app_name="messaging", permission="storage")` if "storage" is missing and `grant_app_permission(app_name="messaging", permission="sms")` if "sms" is missing.
+If the user reports that one of those permissions is missing, treat that as sufficient confirmation and explicitly instruct the matching `grant_app_permission(...)` action before transferring.

@@ -33,3 +33,9 @@
 - Single rerun: `data/simulations/telecom_prompt_opt_iter2_single_k1_xhigh.json`
 - Result: 1/1 passed
 - This removes the lone residual failure from the `113/114` full rerun.
+
+## Iteration 3 Prompt Changes
+- Strengthened the toggle rule so the agent must trust post-toggle tool output and confirm Wi-Fi is actually OFF before treating a cellular/MMS test as valid.
+- Added guidance to explicitly clarify travel status when Data Roaming is OFF but the user's location is still unknown, then resolve roaming first if the user is abroad.
+- Broadened the VPN rule so a connected VPN should still be removed for slow-data complaints when speed remains below the user's needed level after basic network, roaming, and Data Saver checks.
+- Added an explicit rule that if the user reports a required MMS app permission is missing, the agent must instruct the matching `grant_app_permission(...)` action before transferring.
