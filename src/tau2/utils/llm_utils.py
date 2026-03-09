@@ -5,8 +5,10 @@ from typing import Any, Optional
 import litellm
 from litellm import completion, completion_cost
 from litellm.caching.caching import Cache
-from litellm.main import ModelResponse, Usage
+from litellm.main import Usage
+from litellm.utils import get_llm_provider
 from loguru import logger
+from openai import OpenAI
 
 from tau2.config import (
     DEFAULT_LLM_CACHE_TYPE,
@@ -85,13 +87,30 @@ def _parse_ft_model_name(model: str) -> str:
         return model
 
 
-def get_response_cost(response: ModelResponse) -> float:
+def _get_response_field(response: Any, field: str) -> Any:
+    if isinstance(response, dict):
+        return response.get(field)
+
+    getter = getattr(response, "get", None)
+    if callable(getter):
+        value = getter(field)
+        if value is not None:
+            return value
+
+    return getattr(response, field, None)
+
+
+def get_response_cost(response: Any) -> float:
     """
     Get the cost of the response from the litellm completion.
     """
-    response.model = _parse_ft_model_name(
-        response.model
-    )  # FIXME: Check Litellm, passing the model to completion_cost doesn't work.
+    model = _get_response_field(response, "model")
+    if isinstance(model, str):
+        normalized_model = _parse_ft_model_name(model)
+        if isinstance(response, dict):
+            response = {**response, "model": normalized_model}
+        else:
+            response.model = normalized_model
     try:
         cost = completion_cost(completion_response=response)
     except Exception as e:
@@ -100,14 +119,32 @@ def get_response_cost(response: ModelResponse) -> float:
     return cost
 
 
-def get_response_usage(response: ModelResponse) -> Optional[dict]:
-    usage: Optional[Usage] = response.get("usage")
+def get_response_usage(response: Any) -> Optional[dict]:
+    usage: Optional[Usage] = _get_response_field(response, "usage")
     if usage is None:
         return None
-    return {
-        "completion_tokens": usage.completion_tokens,
-        "prompt_tokens": usage.prompt_tokens,
-    }
+    if isinstance(usage, dict):
+        if "completion_tokens" in usage and "prompt_tokens" in usage:
+            return {
+                "completion_tokens": usage["completion_tokens"],
+                "prompt_tokens": usage["prompt_tokens"],
+            }
+        if "output_tokens" in usage and "input_tokens" in usage:
+            return {
+                "completion_tokens": usage["output_tokens"],
+                "prompt_tokens": usage["input_tokens"],
+            }
+    if hasattr(usage, "completion_tokens") and hasattr(usage, "prompt_tokens"):
+        return {
+            "completion_tokens": usage.completion_tokens,
+            "prompt_tokens": usage.prompt_tokens,
+        }
+    if hasattr(usage, "output_tokens") and hasattr(usage, "input_tokens"):
+        return {
+            "completion_tokens": usage.output_tokens,
+            "prompt_tokens": usage.input_tokens,
+        }
+    return None
 
 
 def to_tau2_messages(
@@ -177,6 +214,216 @@ def to_litellm_messages(messages: list[Message]) -> list[dict]:
     return litellm_messages
 
 
+def _normalize_completion_model(model: str, **kwargs: Any) -> str:
+    """
+    Route OpenAI chat-completion calls through LiteLLM's Responses bridge.
+    """
+    try:
+        resolved_model, provider, _, _ = get_llm_provider(
+            model=model,
+            custom_llm_provider=kwargs.get("custom_llm_provider"),
+            api_base=kwargs.get("base_url") or kwargs.get("api_base"),
+            api_key=kwargs.get("api_key"),
+        )
+    except Exception:
+        return model
+
+    if provider != "openai":
+        return model
+
+    if resolved_model.startswith("responses/"):
+        return model
+
+    return f"openai/responses/{resolved_model}"
+
+
+def _normalize_tools_for_completion(
+    tools: Optional[list[dict]], model: str
+) -> Optional[list[dict]]:
+    """
+    Convert chat-completions function tools to Responses API function tools.
+    """
+    if tools is None or not model.startswith("openai/responses/"):
+        return tools
+
+    normalized_tools: list[dict] = []
+    for tool in tools:
+        function = tool.get("function")
+        if tool.get("type") != "function" or not isinstance(function, dict):
+            normalized_tools.append(tool)
+            continue
+
+        normalized_tool = {
+            "type": "function",
+            "name": function["name"],
+            "parameters": function.get("parameters"),
+            "strict": function.get("strict", False),
+        }
+        if function.get("description") is not None:
+            normalized_tool["description"] = function["description"]
+        normalized_tools.append(normalized_tool)
+
+    return normalized_tools
+
+
+def _to_openai_responses_input(messages: list[Message]) -> tuple[list[dict], Optional[str]]:
+    input_items: list[dict] = []
+    system_instructions: list[str] = []
+
+    for message in messages:
+        if isinstance(message, SystemMessage):
+            if message.content:
+                system_instructions.append(message.content)
+        elif isinstance(message, UserMessage):
+            input_items.append(
+                {
+                    "type": "message",
+                    "role": "user",
+                    "content": [{"type": "input_text", "text": message.content}],
+                }
+            )
+        elif isinstance(message, AssistantMessage):
+            if message.is_tool_call():
+                for tool_call in message.tool_calls or []:
+                    input_items.append(
+                        {
+                            "type": "function_call",
+                            "call_id": tool_call.id,
+                            "name": tool_call.name,
+                            "arguments": json.dumps(tool_call.arguments),
+                        }
+                    )
+            elif message.content is not None:
+                input_items.append(
+                    {
+                        "type": "message",
+                        "role": "assistant",
+                        "content": [{"type": "output_text", "text": message.content}],
+                    }
+                )
+        elif isinstance(message, ToolMessage):
+            input_items.append(
+                {
+                    "type": "function_call_output",
+                    "call_id": message.id,
+                    "output": message.content,
+                }
+            )
+
+    instructions = "\n\n".join(system_instructions) or None
+    return input_items, instructions
+
+
+def _map_reasoning_effort_to_responses(
+    reasoning_effort: Optional[str],
+) -> Optional[dict]:
+    if reasoning_effort is None:
+        return None
+
+    return {
+        "effort": reasoning_effort,
+        "summary": "auto" if reasoning_effort != "high" else "detailed",
+    }
+
+
+def _response_has_length_finish(raw_response: dict) -> bool:
+    incomplete_details = raw_response.get("incomplete_details")
+    if not isinstance(incomplete_details, dict):
+        return False
+    return incomplete_details.get("reason") == "max_output_tokens"
+
+
+def _parse_openai_responses_message(raw_response: dict) -> AssistantMessage:
+    if _response_has_length_finish(raw_response):
+        logger.warning("Output might be incomplete due to token limit!")
+
+    content_parts: list[str] = []
+    tool_calls: list[ToolCall] = []
+    for item in raw_response.get("output", []):
+        if item.get("type") == "message" and item.get("role") == "assistant":
+            text = "".join(
+                part.get("text", "")
+                for part in item.get("content", [])
+                if part.get("type") == "output_text"
+            )
+            if text:
+                content_parts.append(text)
+        elif item.get("type") == "function_call":
+            tool_calls.append(
+                ToolCall(
+                    id=item.get("call_id") or item["id"],
+                    name=item["name"],
+                    arguments=json.loads(item["arguments"]),
+                )
+            )
+
+    return AssistantMessage(
+        role="assistant",
+        content="".join(content_parts) or None,
+        tool_calls=tool_calls or None,
+        cost=get_response_cost(raw_response),
+        usage=get_response_usage(raw_response),
+        raw_data=raw_response,
+    )
+
+
+def _generate_openai_responses_message(
+    model: str,
+    messages: list[Message],
+    tools: Optional[list[dict]] = None,
+    tool_choice: Optional[str] = None,
+    **kwargs: Any,
+) -> AssistantMessage:
+    client_kwargs: dict[str, Any] = {}
+    if kwargs.get("api_key") is not None:
+        client_kwargs["api_key"] = kwargs["api_key"]
+    if kwargs.get("base_url") or kwargs.get("api_base"):
+        client_kwargs["base_url"] = kwargs.get("base_url") or kwargs.get("api_base")
+    if kwargs.get("num_retries") is not None:
+        client_kwargs["max_retries"] = kwargs["num_retries"]
+
+    client = OpenAI(**client_kwargs)
+    input_items, instructions = _to_openai_responses_input(messages)
+    request_kwargs: dict[str, Any] = {
+        "model": model.removeprefix("openai/responses/"),
+        "input": input_items,
+    }
+
+    if instructions is not None:
+        request_kwargs["instructions"] = instructions
+    if tools is not None:
+        request_kwargs["tools"] = tools
+    if tool_choice is not None:
+        request_kwargs["tool_choice"] = tool_choice
+
+    optional_params = {
+        "temperature": kwargs.get("temperature"),
+        "top_p": kwargs.get("top_p"),
+        "user": kwargs.get("user"),
+        "parallel_tool_calls": kwargs.get("parallel_tool_calls"),
+        "metadata": kwargs.get("metadata"),
+        "previous_response_id": kwargs.get("previous_response_id"),
+        "extra_headers": kwargs.get("extra_headers"),
+        "timeout": kwargs.get("timeout"),
+    }
+    for key, value in optional_params.items():
+        if value is not None:
+            request_kwargs[key] = value
+
+    max_output_tokens = kwargs.get("max_completion_tokens") or kwargs.get("max_tokens")
+    if max_output_tokens is not None:
+        request_kwargs["max_output_tokens"] = max_output_tokens
+
+    reasoning = _map_reasoning_effort_to_responses(kwargs.get("reasoning_effort"))
+    if reasoning is not None:
+        request_kwargs["reasoning"] = reasoning
+
+    raw_response = (
+        client.responses.with_raw_response.create(**request_kwargs).http_response.json()
+    )
+    return _parse_openai_responses_message(raw_response)
+
+
 def generate(
     model: str,
     messages: list[Message],
@@ -201,13 +448,27 @@ def generate(
 
     if model.startswith("claude") and not ALLOW_SONNET_THINKING:
         kwargs["thinking"] = {"type": "disabled"}
-    litellm_messages = to_litellm_messages(messages)
+    normalized_model = _normalize_completion_model(model, **kwargs)
     tools = [tool.openai_schema for tool in tools] if tools else None
+    tools = _normalize_tools_for_completion(tools, normalized_model)
     if tools and tool_choice is None:
         tool_choice = "auto"
+    if normalized_model.startswith("openai/responses/"):
+        try:
+            return _generate_openai_responses_message(
+                model=normalized_model,
+                messages=messages,
+                tools=tools,
+                tool_choice=tool_choice,
+                **kwargs,
+            )
+        except Exception as e:
+            logger.error(e)
+            raise e
+    litellm_messages = to_litellm_messages(messages)
     try:
         response = completion(
-            model=model,
+            model=normalized_model,
             messages=litellm_messages,
             tools=tools,
             tool_choice=tool_choice,

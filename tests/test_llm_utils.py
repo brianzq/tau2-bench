@@ -8,6 +8,7 @@ from tau2.data_model.message import (
     UserMessage,
 )
 from tau2.environment.tool import Tool, as_tool
+from tau2.utils import llm_utils
 from tau2.utils.llm_utils import generate
 
 
@@ -75,3 +76,116 @@ def test_generate_tool_call(model: str, tool_call_messages: list[Message], tool:
     assert isinstance(response, AssistantMessage)
     assert response.tool_calls is None
     assert response.content == "25"
+
+
+class _FakeUsage:
+    completion_tokens = 3
+    prompt_tokens = 5
+
+
+class _FakeCompletionMessage:
+    def __init__(self, content: str):
+        self.role = "assistant"
+        self.content = content
+        self.tool_calls = []
+
+
+class _FakeChoice:
+    def __init__(self, content: str):
+        self.finish_reason = "stop"
+        self.message = _FakeCompletionMessage(content)
+
+    def to_dict(self) -> dict:
+        return {
+            "finish_reason": self.finish_reason,
+            "message": {
+                "role": self.message.role,
+                "content": self.message.content,
+                "tool_calls": self.message.tool_calls,
+            },
+        }
+
+
+class _FakeResponse:
+    def __init__(self, model: str, content: str = "ok"):
+        self.model = model
+        self.usage = _FakeUsage()
+        self.choices = [_FakeChoice(content)]
+
+    def get(self, key: str):
+        return getattr(self, key, None)
+
+
+def test_generate_routes_openai_models_to_responses(
+    messages: list[Message], monkeypatch: pytest.MonkeyPatch
+):
+    captured: dict = {}
+
+    def fake_openai_response(*, model: str, **kwargs: dict) -> AssistantMessage:
+        captured["model"] = model
+        captured["kwargs"] = kwargs
+        return AssistantMessage(role="assistant", content="ok")
+
+    monkeypatch.setattr(
+        llm_utils, "_generate_openai_responses_message", fake_openai_response
+    )
+
+    response = generate("openai/gpt-5.4", messages, reasoning_effort="medium")
+
+    assert isinstance(response, AssistantMessage)
+    assert captured["model"] == "openai/responses/gpt-5.4"
+
+
+def test_generate_keeps_non_openai_provider_models_unmodified(
+    messages: list[Message], monkeypatch: pytest.MonkeyPatch
+):
+    captured: dict = {}
+
+    def fake_completion(*, model: str, **_: dict) -> _FakeResponse:
+        captured["model"] = model
+        return _FakeResponse(model=model)
+
+    monkeypatch.setattr(llm_utils, "completion", fake_completion)
+    monkeypatch.setattr(llm_utils, "completion_cost", lambda completion_response: 0.1)
+
+    response = generate(
+        "gpt-4.1",
+        messages,
+        custom_llm_provider="litellm_proxy",
+    )
+
+    assert isinstance(response, AssistantMessage)
+    assert captured["model"] == "gpt-4.1"
+
+
+def test_generate_converts_openai_tools_to_responses_format(
+    messages: list[Message],
+    tool: Tool,
+    monkeypatch: pytest.MonkeyPatch,
+):
+    captured: dict = {}
+
+    def fake_openai_response(
+        *, model: str, tools: list[dict] | None = None, **_: dict
+    ) -> AssistantMessage:
+        captured["model"] = model
+        captured["tools"] = tools
+        return AssistantMessage(role="assistant", content="ok")
+
+    monkeypatch.setattr(
+        llm_utils, "_generate_openai_responses_message", fake_openai_response
+    )
+
+    response = generate("openai/gpt-5.4", messages, tools=[tool])
+
+    assert isinstance(response, AssistantMessage)
+    assert captured["model"] == "openai/responses/gpt-5.4"
+    assert captured["tools"] == [
+        {
+            "type": "function",
+            "name": "calculate_square",
+            "description": tool.openai_schema["function"]["description"],
+            "parameters": tool.openai_schema["function"]["parameters"],
+            "strict": False,
+        }
+    ]
