@@ -234,6 +234,10 @@ def _normalize_completion_model(model: str, **kwargs: Any) -> str:
     if resolved_model.startswith("responses/"):
         return model
 
+    # Keep GPT-4.1 on chat completions by default to match peaval tau2 user simulation.
+    if resolved_model.startswith("gpt-4.1") and kwargs.get("reasoning_effort") is None:
+        return model
+
     return f"openai/responses/{resolved_model}"
 
 
