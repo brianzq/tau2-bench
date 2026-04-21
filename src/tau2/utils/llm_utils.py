@@ -318,6 +318,35 @@ def _to_openai_responses_input(messages: list[Message]) -> tuple[list[dict], Opt
     return input_items, instructions
 
 
+def _get_openai_response_id(message: Message) -> Optional[str]:
+    raw_data = getattr(message, "raw_data", None)
+    if not isinstance(raw_data, dict):
+        return None
+
+    response_id = raw_data.get("id")
+    if not isinstance(response_id, str) or not response_id.startswith("resp_"):
+        return None
+
+    response_object = raw_data.get("object")
+    if response_object is not None and response_object != "response":
+        return None
+
+    return response_id
+
+
+def _find_previous_openai_response(
+    messages: list[Message],
+) -> tuple[Optional[str], Optional[int]]:
+    for index in range(len(messages) - 1, -1, -1):
+        message = messages[index]
+        if not isinstance(message, AssistantMessage):
+            continue
+        response_id = _get_openai_response_id(message)
+        if response_id is not None:
+            return response_id, index
+    return None, None
+
+
 def _map_reasoning_effort_to_responses(
     reasoning_effort: Optional[str],
 ) -> Optional[dict]:
@@ -387,10 +416,24 @@ def _generate_openai_responses_message(
         client_kwargs["max_retries"] = kwargs["num_retries"]
 
     client = OpenAI(**client_kwargs)
-    input_items, instructions = _to_openai_responses_input(messages)
+    request_messages = messages
+    previous_response_id = kwargs.get("previous_response_id")
+    if previous_response_id is None:
+        previous_response_id, previous_response_index = _find_previous_openai_response(
+            messages
+        )
+        if previous_response_index is not None and previous_response_index < len(
+            messages
+        ) - 1:
+            request_messages = messages[previous_response_index + 1 :]
+
+    input_items, _ = _to_openai_responses_input(request_messages)
+    _, instructions = _to_openai_responses_input(messages)
+    store = kwargs.get("store")
     request_kwargs: dict[str, Any] = {
         "model": model.removeprefix("openai/responses/"),
         "input": input_items,
+        "store": True if store is None else store,
     }
 
     if instructions is not None:
@@ -406,7 +449,7 @@ def _generate_openai_responses_message(
         "user": kwargs.get("user"),
         "parallel_tool_calls": kwargs.get("parallel_tool_calls"),
         "metadata": kwargs.get("metadata"),
-        "previous_response_id": kwargs.get("previous_response_id"),
+        "previous_response_id": previous_response_id,
         "extra_headers": kwargs.get("extra_headers"),
         "timeout": kwargs.get("timeout"),
     }

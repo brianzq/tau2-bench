@@ -8,6 +8,7 @@ from tau2.data_model.message import (
     UserMessage,
 )
 from tau2.environment.tool import Tool, as_tool
+from tau2.user.base import UserState
 from tau2.utils import llm_utils
 from tau2.utils.llm_utils import generate
 
@@ -136,6 +137,73 @@ def test_generate_routes_openai_models_to_responses(
     assert captured["model"] == "openai/responses/gpt-5.4"
 
 
+def test_openai_responses_request_stores_and_chains_previous_response(
+    messages: list[Message], monkeypatch: pytest.MonkeyPatch
+):
+    captured: dict = {}
+
+    class _FakeHTTPResponse:
+        def json(self) -> dict:
+            return {
+                "id": "resp_next",
+                "object": "response",
+                "model": "gpt-5.4",
+                "output": [
+                    {
+                        "type": "message",
+                        "role": "assistant",
+                        "content": [{"type": "output_text", "text": "next"}],
+                    }
+                ],
+                "usage": {"input_tokens": 2, "output_tokens": 1},
+            }
+
+    class _FakeRawResponse:
+        http_response = _FakeHTTPResponse()
+
+    class _FakeWithRawResponse:
+        def create(self, **request_kwargs: dict) -> _FakeRawResponse:
+            captured["request_kwargs"] = request_kwargs
+            return _FakeRawResponse()
+
+    class _FakeResponses:
+        with_raw_response = _FakeWithRawResponse()
+
+    class _FakeOpenAI:
+        def __init__(self, **client_kwargs: dict):
+            captured["client_kwargs"] = client_kwargs
+            self.responses = _FakeResponses()
+
+    monkeypatch.setattr(llm_utils, "OpenAI", _FakeOpenAI)
+    monkeypatch.setattr(llm_utils, "completion_cost", lambda completion_response: 0.0)
+
+    response = llm_utils._generate_openai_responses_message(
+        model="openai/responses/gpt-5.4",
+        messages=[
+            *messages,
+            AssistantMessage(
+                role="assistant",
+                content="First response",
+                raw_data={"id": "resp_previous", "object": "response"},
+            ),
+            UserMessage(role="user", content="Second request"),
+        ],
+    )
+
+    assert response.content == "next"
+    request_kwargs = captured["request_kwargs"]
+    assert request_kwargs["store"] is True
+    assert request_kwargs["previous_response_id"] == "resp_previous"
+    assert request_kwargs["instructions"] == "You are a helpful assistant."
+    assert request_kwargs["input"] == [
+        {
+            "type": "message",
+            "role": "user",
+            "content": [{"type": "input_text", "text": "Second request"}],
+        }
+    ]
+
+
 def test_generate_keeps_non_openai_provider_models_unmodified(
     messages: list[Message], monkeypatch: pytest.MonkeyPatch
 ):
@@ -156,6 +224,25 @@ def test_generate_keeps_non_openai_provider_models_unmodified(
 
     assert isinstance(response, AssistantMessage)
     assert captured["model"] == "gpt-4.1"
+
+
+def test_user_state_flip_roles_preserves_response_raw_data():
+    raw_data = {"id": "resp_user", "object": "response"}
+    state = UserState(
+        system_messages=[],
+        messages=[
+            UserMessage(
+                role="user",
+                content="User simulator response",
+                raw_data=raw_data,
+            )
+        ],
+    )
+
+    flipped_messages = state.flip_roles()
+
+    assert isinstance(flipped_messages[0], AssistantMessage)
+    assert flipped_messages[0].raw_data == raw_data
 
 
 def test_generate_converts_openai_tools_to_responses_format(
