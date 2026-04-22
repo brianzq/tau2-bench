@@ -32,12 +32,7 @@ Try to be helpful and always follow the policy. Always make sure you generate va
 """.strip()
 
 SYSTEM_PROMPT = """
-<instructions>
-{agent_instruction}
-</instructions>
-<policy>
 {domain_policy}
-</policy>
 """.strip()
 
 
